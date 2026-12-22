@@ -10,4 +10,4 @@ Data is stored in an Excel workbook in OneDrive (sheets: `Chores`, `ChoreLog`, `
 ## Setup
 1. Serve `index.html` over `https://` or `http://localhost` (e.g. GitHub Pages).
 2. In Entra, add the page URL as a redirect URI under the **Single-page application** platform. Delegated permissions: `Files.ReadWrite`, `User.Read`.
-3. Open the app, go to ⚙ Settings, and enter the client ID and the workbook path in OneDrive.
+3. Open the app and sign in with a personal Microsoft account. The client ID and workbook path are set in `DEFAULTS` near the top of the script in `index.html`.

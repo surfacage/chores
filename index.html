@@ -299,12 +299,12 @@ button,.btn,.chip,.tab{-webkit-tap-highlight-color:transparent;touch-action:mani
 <script>
 "use strict";
 /* =====================================================================
-   CONFIG — can be changed in ⚙ Settings (stored in this browser), or
-   hard-code your values here.
+   CONFIG — edit the values here. Only the currency can also be changed in
+   ⚙ Settings (stored in this browser).
    ===================================================================== */
 const DEFAULTS = {
   clientId: "974a144d-46fc-4077-863a-095b0e0cca71", // Entra app registration (Application/client) ID
-  tenant:   "common",                 // "common", "consumers", "organizations" or a tenant GUID
+  tenant:   "consumers",              // personal Microsoft accounts only
   filePath: "Code/Chores/2026_Household_Tracker.xlsx", // fixed path inside OneDrive, same on every device
   currency: "₱"
 };
@@ -320,7 +320,8 @@ const store = {
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
 const cfg = Object.assign({}, DEFAULTS, store.get("hh-cfg") || {});
-cfg.filePath = DEFAULTS.filePath; // always use the fixed workbook path, ignore any saved per-device path
+// always use the built-in values, ignoring anything an older version saved on this device
+for (const k of ["clientId","tenant","filePath"]) cfg[k] = DEFAULTS[k];
 
 /* ---------- state ---------- */
 let state = store.get("hh-data") || { chores:[], choreLog:[], items:[], purchases:[] };
@@ -804,11 +805,10 @@ async function fullSync(){
 }
 
 async function initAuth(){
-  if (!cfg.clientId){ pill("Local only — open ⚙ Settings to connect OneDrive"); return; }
   if (!window.msal){ pill("⚠ Couldn't load sign-in library (offline?)","err"); return; }
   try{
     msalApp = new msal.PublicClientApplication({
-      auth:{clientId:cfg.clientId, authority:`https://login.microsoftonline.com/${cfg.tenant||"common"}`, redirectUri:redirectUri(), navigateToLoginRequestUrl:false},
+      auth:{clientId:cfg.clientId, authority:`https://login.microsoftonline.com/${cfg.tenant}`, redirectUri:redirectUri(), navigateToLoginRequestUrl:false},
       cache:{cacheLocation:"localStorage"}
     });
     await msalApp.initialize();
@@ -829,7 +829,6 @@ async function initAuth(){
   }catch(e){ pill("⚠ "+e.message,"err"); console.error(e); }
 }
 $("#btnSignIn").onclick = async ()=>{
-  if (!cfg.clientId) return settingsForm();
   if (!msalApp) return;
   if (account) msalApp.logoutRedirect({account, postLogoutRedirectUri:redirectUri()});
   else msalApp.loginRedirect({scopes:SCOPES, ...(refused && {prompt:"select_account"})});
@@ -841,13 +840,11 @@ function settingsForm(){
   openForm({title:"⚙ Settings", submit:"Save & reload",
     help:`Workbook in OneDrive: <code>${esc(cfg.filePath)}</code>`,
     fields:[
-      {name:"clientId",label:"Application (client) ID",value:cfg.clientId,placeholder:"00000000-0000-0000-0000-000000000000"},
-      {name:"tenant",label:"Account type / tenant",value:cfg.tenant,placeholder:"common"},
       {name:"currency",label:"Currency symbol",value:cfg.currency}],
     extra:`<div class="actions" style="margin:0 0 4px"><button type="button" class="btn ghost sm" id="expX">⬇ Export .xlsx</button><button type="button" class="btn ghost sm" id="impX">⬆ Import .xlsx</button><input type="file" id="impF" accept=".xlsx" class="hidden"></div>${account&&!OWNER?`<p>Account code, used to lock this app to your account:<br><code style="overflow-wrap:anywhere;user-select:all">${esc(myCode||"Sign out and sign in again to see it")}</code></p>${myCode?`<div class="actions" style="margin:0 0 4px"><button type="button" class="btn ghost sm" id="cpCode">Copy code</button></div>`:""}`:""}`,
     onSubmit(d){
-      Object.assign(cfg,{clientId:d.clientId.trim(),tenant:d.tenant.trim()||"common",currency:d.currency||"₱"});
-      store.set("hh-cfg",cfg); location.reload();
+      cfg.currency = d.currency||"₱";
+      store.set("hh-cfg",{currency:cfg.currency}); location.reload();
     }});
   $("#expX").onclick = ()=>{
     const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([toXlsxBytes()],{type:"application/octet-stream"}));
