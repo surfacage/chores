@@ -308,6 +308,9 @@ const DEFAULTS = {
   filePath: "Code/Chores/2026_Household_Tracker.xlsx", // fixed path inside OneDrive, same on every device
   currency: "₱"
 };
+// Account code of the only person who may sign in (shown in Settings after signing in).
+// It is a one-way hash, so it reveals no name or email. Empty lets anyone in.
+const OWNER = "";
 const SCOPES = ["Files.ReadWrite", "User.Read"];
 const GRAPH  = "https://graph.microsoft.com/v1.0";
 
@@ -731,6 +734,12 @@ const clock = () => new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-
 const itemPath = (p,suffix="") => `${GRAPH}/me/drive/root:/${p.split("/").filter(Boolean).map(encodeURIComponent).join("/")}${suffix}`;
 const redirectUri = () => location.origin + location.pathname;
 
+let myCode="", refused=false;
+async function accountCode(claims){
+  if (!claims?.sub || !claims.tid || !crypto.subtle) return "";
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("chores:"+claims.tid+"."+claims.sub));
+  return "chores-"+Array.from(new Uint8Array(h), b=>b.toString(16).padStart(2,"0")).join("").slice(0,32);
+}
 async function getToken(){
   const req = {scopes:SCOPES, account};
   try{ return (await msalApp.acquireTokenSilent(req)).accessToken; }
@@ -806,6 +815,12 @@ async function initAuth(){
     const res = await msalApp.handleRedirectPromise();
     account = res?.account || msalApp.getAllAccounts()[0] || null;
     if (account){
+      myCode = await accountCode(account.idTokenClaims);
+      if (OWNER && myCode!==OWNER){ // refuse before touching OneDrive; data already on this device is left alone
+        const other = account; account = null; refused = true;
+        await msalApp.clearCache({account:other});
+        pill("⚠ This app is private and only works with its owner's Microsoft account","err"); return;
+      }
       msalApp.setActiveAccount(account);
       $("#btnSignIn").textContent = "Sign out ("+(account.username||"account")+")";
       $("#btnSync").classList.remove("hidden");
@@ -817,7 +832,7 @@ $("#btnSignIn").onclick = async ()=>{
   if (!cfg.clientId) return settingsForm();
   if (!msalApp) return;
   if (account) msalApp.logoutRedirect({account, postLogoutRedirectUri:redirectUri()});
-  else msalApp.loginRedirect({scopes:SCOPES});
+  else msalApp.loginRedirect({scopes:SCOPES, ...(refused && {prompt:"select_account"})});
 };
 $("#btnSync").onclick = fullSync;
 $("#btnSettings").onclick = settingsForm;
@@ -829,7 +844,7 @@ function settingsForm(){
       {name:"clientId",label:"Application (client) ID",value:cfg.clientId,placeholder:"00000000-0000-0000-0000-000000000000"},
       {name:"tenant",label:"Account type / tenant",value:cfg.tenant,placeholder:"common"},
       {name:"currency",label:"Currency symbol",value:cfg.currency}],
-    extra:`<div class="actions" style="margin:0 0 4px"><button type="button" class="btn ghost sm" id="expX">⬇ Export .xlsx</button><button type="button" class="btn ghost sm" id="impX">⬆ Import .xlsx</button><input type="file" id="impF" accept=".xlsx" class="hidden"></div>`,
+    extra:`<div class="actions" style="margin:0 0 4px"><button type="button" class="btn ghost sm" id="expX">⬇ Export .xlsx</button><button type="button" class="btn ghost sm" id="impX">⬆ Import .xlsx</button><input type="file" id="impF" accept=".xlsx" class="hidden"></div>${account&&!OWNER?`<p>Account code, used to lock this app to your account:<br><code style="overflow-wrap:anywhere;user-select:all">${esc(myCode||"Sign out and sign in again to see it")}</code></p>${myCode?`<div class="actions" style="margin:0 0 4px"><button type="button" class="btn ghost sm" id="cpCode">Copy code</button></div>`:""}`:""}`,
     onSubmit(d){
       Object.assign(cfg,{clientId:d.clientId.trim(),tenant:d.tenant.trim()||"common",currency:d.currency||"₱"});
       store.set("hh-cfg",cfg); location.reload();
@@ -837,6 +852,9 @@ function settingsForm(){
   $("#expX").onclick = ()=>{
     const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([toXlsxBytes()],{type:"application/octet-stream"}));
     a.download="2026_Household_Tracker.xlsx"; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  };
+  if ($("#cpCode")) $("#cpCode").onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(myCode); toast("Code copied"); }catch(e){ toast("Copy failed. Select the code and copy it."); }
   };
   $("#impX").onclick = ()=>$("#impF").click();
   $("#impF").onchange = async ev=>{
