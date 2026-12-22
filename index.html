@@ -839,7 +839,7 @@ $("#btnSettings").onclick = settingsForm;
 
 function settingsForm(){
   openForm({title:"⚙ Settings", submit:"Save & reload",
-    help:`Register this page as a <b>Single-page application</b> in Entra and add this exact redirect URI:<br><code>${esc(redirectUri())}</code><br>Delegated permissions: <code>Files.ReadWrite</code>, <code>User.Read</code>. The page must be served over <code>https://</code> or <code>http://localhost</code> (not <code>file://</code>).<br>Workbook in OneDrive: <code>${esc(cfg.filePath)}</code>`,
+    help:`Workbook in OneDrive: <code>${esc(cfg.filePath)}</code>`,
     fields:[
       {name:"clientId",label:"Application (client) ID",value:cfg.clientId,placeholder:"00000000-0000-0000-0000-000000000000"},
       {name:"tenant",label:"Account type / tenant",value:cfg.tenant,placeholder:"common"},
