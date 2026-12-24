@@ -350,7 +350,21 @@ function addInterval(iso, every, unit){
 const fmt = iso => iso ? parse(iso).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "—";
 const plural = (n,w) => `${n} ${w}${n===1?"":"s"}`;
 const rel = n => n===0 ? "today" : n>0 ? `${plural(n,"day")} ago` : `in ${plural(-n,"day")}`;
-const everyLabel = c => `Every ${c.every===1 ? c.unit.replace(/s$/,"") : c.every+" "+c.unit}`;
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DOW_ORDER = [1,2,3,4,5,6,0]; // shown Monday first
+const hasDays = c => Array.isArray(c.days) && c.days.length>0;
+const daysLabel = days => { const k=[...days].sort((a,b)=>a-b).join(",");
+  return k==="0,1,2,3,4,5,6" ? "Every day" : k==="1,2,3,4,5" ? "Weekdays" : k==="0,6" ? "Weekends"
+    : "Every " + DOW_ORDER.filter(d=>days.includes(d)).map(d=>DOW[d]).join(", "); };
+// first scheduled weekday strictly after iso (or on/after it when inclusive)
+function nextOnDays(iso, days, inclusive=false){
+  for (let i = inclusive?0:1; i<=7; i++){ const d=addDays(iso,i); if (days.includes(parse(d).getDay())) return d; }
+  return addDays(iso,7);
+}
+const parseDays = v => [...new Set(String(v??"").split(/[\s,;]+/).map(t=>{
+  const n=t.trim().toLowerCase(); if (!n) return -1; if (/^\d$/.test(n)) return Number(n)%7;
+  return DOW.findIndex(d=>n.startsWith(d.toLowerCase())); }).filter(n=>n>=0))];
+const everyLabel = c => hasDays(c) ? daysLabel(c.days) : `Every ${c.every===1 ? c.unit.replace(/s$/,"") : c.every+" "+c.unit}`;
 function normDate(v){
   if (v===""||v==null) return "";
   if (typeof v==="number") return new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10);
@@ -377,11 +391,12 @@ function choreInfo(c){
   const last = logs[0]?.date || "";
   const t = todayISO();
   let status="new", due="", daysLeft=null, progress=0, label="Never logged";
-  if (last){
-    due = addInterval(last, c.every, c.unit);
+  if (last || hasDays(c)){
+    due = !last ? nextOnDays(t, c.days, true) : hasDays(c) ? nextOnDays(last, c.days) : addInterval(last, c.every, c.unit);
     daysLeft = dayDiff(t, due);
-    const total = Math.max(1, dayDiff(last, due));
-    progress = Math.min(1, Math.max(0, dayDiff(last, t)/total));
+    const from = last || addDays(due,-7);
+    const total = Math.max(1, dayDiff(from, due));
+    progress = Math.min(1, Math.max(0, dayDiff(from, t)/total));
     const soonAt = Math.max(1, Math.round(total*0.2));
     if (daysLeft<0){ status="over"; label=`${plural(-daysLeft,"day")} overdue`; }
     else if (daysLeft===0){ status="soon"; label="Due today"; }
@@ -536,7 +551,7 @@ function renderItems(){
 function openForm({title, fields, submit="Save", help="", onSubmit, extra=""}){
   const dlg = $("#dlg");
   const f = fields.map(x=>{
-    if (x.row) return `<div class="two">${x.row.map(fieldHTML).join("")}</div>`;
+    if (x.row) return `<div class="two"${x.id?` id="${x.id}"`:""}>${x.row.map(fieldHTML).join("")}</div>`;
     return fieldHTML(x);
   }).join("");
   dlg.innerHTML = `<form method="dialog" id="frm"><h2>${title}</h2>${help?`<div class="help">${help}</div>`:""}${f}${extra}
@@ -548,6 +563,13 @@ function openForm({title, fields, submit="Save", help="", onSubmit, extra=""}){
     try{ const r = onSubmit(data); if (r===false) return; }catch(err){ toast(err.message); return; }
     dlg.close();
   };
+  dlg.querySelectorAll(".dayPick").forEach(wrap=>{
+    const hid = wrap.querySelector("input[type=hidden]"), row = $("#intervalRow", dlg);
+    const sync = () => { const on=[...wrap.querySelectorAll(".chip[aria-pressed=true]")].map(b=>b.dataset.d);
+      hid.value = on.join(","); if (row) row.classList.toggle("hidden", on.length>0); };
+    wrap.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true"); sync(); });
+    sync();
+  });
   dlg.showModal();
   const first = dlg.querySelector("input,select,textarea"); first && first.focus();
 }
@@ -555,6 +577,8 @@ function fieldHTML(x){
   const v = x.value ?? "";
   let inp;
   if (x.type==="select") inp = `<select name="${x.name}">${x.options.map(o=>`<option value="${esc(o)}" ${o===v?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
+  else if (x.type==="days") inp = `<div class="dayPick" style="display:flex;flex-wrap:wrap;gap:6px"><input type="hidden" name="${x.name}" value="${esc(v.join(","))}">${
+    DOW_ORDER.map(d=>`<button type="button" class="chip" data-d="${d}" aria-pressed="${v.includes(d)}">${DOW[d]}</button>`).join("")}</div>`;
   else if (x.type==="textarea") inp = `<textarea name="${x.name}" rows="2">${esc(v)}</textarea>`;
   else inp = `<input name="${x.name}" type="${x.type||"text"}" value="${esc(v)}" ${x.required?"required":""} ${x.list?`list="${x.list}"`:""} ${x.min!=null?`min="${x.min}"`:""} ${x.step?`step="${x.step}"`:""} ${x.placeholder?`placeholder="${esc(x.placeholder)}"`:""} ${x.readonly?"readonly":""}>`;
   return `<div class="field"><label>${x.label}</label>${inp}</div>`;
@@ -568,17 +592,19 @@ function choreForm(c){
     extra: `<datalist id="areas">${areas.map(a=>`<option value="${esc(a)}">`).join("")}</datalist>`,
     fields:[
       {name:"name",label:"What needs doing?",required:true,value:c?.name,placeholder:"Change bedsheets"},
-      {row:[{name:"every",label:"Repeat every",type:"number",min:1,required:true,value:c?.every ?? 2},
-            {name:"unit",label:"Unit",type:"select",options:["days","weeks","months"],value:c?.unit ?? "weeks"}]},
+      {name:"days",label:"On these days (optional)",type:"days",value:c?.days || []},
+      {row:[{name:"every",label:"Or repeat every",type:"number",min:1,required:true,value:c?.every ?? 2},
+            {name:"unit",label:"Unit",type:"select",options:["days","weeks","months"],value:c?.unit ?? "weeks"}], id:"intervalRow"},
       {name:"area",label:"Area / room (optional)",value:c?.area,list:"areas",placeholder:"Bedroom"},
       c ? null : {name:"last",label:"Last done on (optional)",type:"date",value:""},
       {name:"notes",label:"Notes (optional)",type:"textarea",value:c?.notes}
     ].filter(Boolean),
     onSubmit(d){
       const every = Math.max(1, parseInt(d.every,10)||1);
-      if (c){ Object.assign(c,{name:d.name.trim(),every,unit:d.unit,area:d.area.trim(),notes:d.notes.trim()}); }
+      const days = parseDays(d.days);
+      if (c){ Object.assign(c,{name:d.name.trim(),every,unit:d.unit,days,area:d.area.trim(),notes:d.notes.trim()}); }
       else {
-        const n = {id:uid("c_"),name:d.name.trim(),every,unit:d.unit,area:d.area.trim(),notes:d.notes.trim()};
+        const n = {id:uid("c_"),name:d.name.trim(),every,unit:d.unit,days,area:d.area.trim(),notes:d.notes.trim()};
         state.chores.push(n);
         if (d.last) state.choreLog.push({id:uid("l_"),choreId:n.id,date:d.last,note:""});
       }
@@ -694,8 +720,8 @@ function toXlsxBytes(){
   const cn = id => state.chores.find(c=>c.id===id)?.name || "";
   const inn = id => state.items.find(c=>c.id===id)?.name || "";
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, sheetFrom(["ID","Name","Area","Every","Unit","Notes"],
-    state.chores.map(c=>[c.id,c.name,c.area,c.every,c.unit,c.notes]),[16,28,16,8,10,36]), "Chores");
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["ID","Name","Area","Every","Unit","Days","Notes"],
+    state.chores.map(c=>[c.id,c.name,c.area,c.every,c.unit,hasDays(c)?DOW_ORDER.filter(d=>c.days.includes(d)).map(d=>DOW[d]).join(", "):"",c.notes]),[16,28,16,8,10,22,36]), "Chores");
   XLSX.utils.book_append_sheet(wb, sheetFrom(["ID","ChoreID","Chore","DoneOn","Note"],
     [...state.choreLog].sort((a,b)=>a.date<b.date?-1:1).map(l=>[l.id,l.choreId,cn(l.choreId),l.date,l.note]),[16,16,28,12,36]), "ChoreLog");
   XLSX.utils.book_append_sheet(wb, sheetFrom(["ID","Name","Category","Unit","Notes"],
@@ -711,7 +737,7 @@ function fromXlsx(buf){
   const out = {chores:[],choreLog:[],items:[],purchases:[]};
   rows("Chores").forEach(r=>{ if(!s(r.Name)) return;
     const unit = ["days","weeks","months"].includes(s(r.Unit).toLowerCase()) ? s(r.Unit).toLowerCase() : "days";
-    out.chores.push({id:s(r.ID)||uid("c_"),name:s(r.Name),area:s(r.Area),every:Math.max(1,parseInt(r.Every,10)||1),unit,notes:s(r.Notes)}); });
+    out.chores.push({id:s(r.ID)||uid("c_"),name:s(r.Name),area:s(r.Area),every:Math.max(1,parseInt(r.Every,10)||1),unit,days:parseDays(r.Days),notes:s(r.Notes)}); });
   rows("Items").forEach(r=>{ if(!s(r.Name)) return;
     out.items.push({id:s(r.ID)||uid("i_"),name:s(r.Name),category:s(r.Category),unit:s(r.Unit),notes:s(r.Notes)}); });
   const byName = (arr,n)=>arr.find(x=>x.name.toLowerCase()===s(n).toLowerCase());
