@@ -151,6 +151,32 @@ input:focus,select:focus,textarea:focus{border-color:#1fa0e6;box-shadow:inset 0 
 .aqua i.soon{background:linear-gradient(#ffd05a,#e48a00)}
 .aqua i.over{background:linear-gradient(#ff8a70,#c8230f)}
 .aqua i.new{background:linear-gradient(#6fd6ff,#0a86d4)}
+.aqua i.today{background:linear-gradient(#ffb15a,#e05a00)}
+.badge.today{background:linear-gradient(#ffb15a,#e05a00);border:1px solid #b34400}
+/* status tints so urgent chores stand out */
+.card.st-over{background:linear-gradient(rgba(255,214,205,.92),rgba(255,170,150,.75));border:2px solid #d52a14;box-shadow:0 6px 18px rgba(200,35,15,.35),inset 0 1px 0 #fff}
+.card.st-today{background:linear-gradient(rgba(255,232,196,.92),rgba(255,196,120,.75));border:2px solid #e05a00;box-shadow:0 6px 18px rgba(224,90,0,.3),inset 0 1px 0 #fff}
+.card.st-soon{background:linear-gradient(rgba(255,250,215,.85),rgba(255,236,160,.6));border:1px solid #f0c040}
+.viewtog{display:inline-flex;gap:0}
+.viewtog .chip{border-radius:0}.viewtog .chip:first-child{border-radius:999px 0 0 999px}.viewtog .chip:last-child{border-radius:0 999px 999px 0}
+/* tiles view */
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tile{position:relative;border-radius:18px;padding:12px 12px 10px;min-height:118px;display:flex;flex-direction:column;gap:4px;color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 12px rgba(0,80,140,.25),inset 0 1px 0 rgba(255,255,255,.7)}
+.tile .ti{font-size:24px;line-height:1}
+.tile h4{margin:2px 0 0;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.tile .tl{font-size:12.5px;font-weight:700;opacity:.95}
+.tile .tm{font-size:11.5px;opacity:.85;margin-top:auto}
+.tile .tdone{position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.9);cursor:pointer;
+  font-size:17px;color:#fff;background:rgba(255,255,255,.25);text-shadow:inherit}
+.tile .tdone:active{transform:scale(.94)}
+.tile.over{background:linear-gradient(#ff7a5e,#c8230f)}
+.tile.today{background:linear-gradient(#ffad4d,#e05a00)}
+.tile.soon{background:linear-gradient(#ffe27a,#e9a400);color:#4a3000;text-shadow:none}
+.tile.soon .tdone{color:#4a3000;border-color:rgba(120,80,0,.4)}
+.tile.ok{background:linear-gradient(#a6e86a,#3aaa22)}
+.tile.new{background:linear-gradient(#8fdcff,#1e9be0)}
+.tilehead{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--ink-soft);margin:6px 4px -2px}
 .line{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink-soft);flex-wrap:wrap}
 .line b{color:var(--ink)}
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
@@ -210,6 +236,9 @@ button,.btn,.chip,.tab{-webkit-tap-highlight-color:transparent;touch-action:mani
   .filters::-webkit-scrollbar{display:none}
   .chip{white-space:nowrap;padding:8px 14px;flex:none}
   .grid{grid-template-columns:1fr;gap:12px}
+  .tiles{grid-template-columns:1fr 1fr;gap:9px}
+  .viewtog .vl{display:none}.viewtog .chip{padding:8px 12px;font-size:15px}
+  .stats{grid-template-columns:repeat(4,1fr)!important}
   .card{padding:14px}
   .card h3{font-size:17px}
   .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -272,7 +301,10 @@ button,.btn,.chip,.tab{-webkit-tap-highlight-color:transparent;touch-action:mani
         <button class="btn green" data-act="add-chore">＋ New chore</button>
       </div>
     </div>
-    <div class="filters" id="choreFilters" style="margin:0 4px 14px"></div>
+    <div style="display:flex;gap:8px;align-items:center;margin:0 4px 14px">
+      <div class="filters" id="choreFilters" style="flex:1;min-width:0"></div>
+      <div class="viewtog" id="choreView"></div>
+    </div>
     <div class="grid" id="choreGrid"></div>
   </section>
 
@@ -327,7 +359,7 @@ for (const k of ["clientId","tenant","filePath"]) cfg[k] = DEFAULTS[k];
 /* ---------- state ---------- */
 let state = store.get("hh-data") || { chores:[], choreLog:[], items:[], purchases:[] };
 for (const k of ["chores","choreLog","items","purchases"]) state[k] = state[k] || [];
-const ui = { tab:"chores", choreFilter:"all", itemFilter:"all", open:new Set() };
+const ui = { tab:"chores", choreFilter:"all", itemFilter:"all", open:new Set(), choreView:store.get("hh-view")==="tiles"?"tiles":"cards" };
 
 /* ---------- tiny utils ---------- */
 const $ = (s, r=document) => r.querySelector(s);
@@ -400,7 +432,7 @@ function choreInfo(c){
     progress = Math.min(1, Math.max(0, dayDiff(from, t)/total));
     const soonAt = Math.max(1, Math.round(total*0.2));
     if (daysLeft<0){ status="over"; label=`${plural(-daysLeft,"day")} overdue`; }
-    else if (daysLeft===0){ status="soon"; label="Due today"; }
+    else if (daysLeft===0){ status="today"; label="Due today"; }
     else if (daysLeft<=soonAt){ status="soon"; label=`Due in ${plural(daysLeft,"day")}`; }
     else { status="ok"; label=`Due in ${plural(daysLeft,"day")}`; }
   }
@@ -435,29 +467,47 @@ function renderChores(){
   const q = $("#choreSearch").value.trim().toLowerCase();
   const all = state.chores.map(c=>({c, i:choreInfo(c)}));
   const cnt = s => all.filter(x=>x.i.status===s).length;
-  const rank = {over:0,new:1,soon:2,ok:3};
+  const rank = {over:0,today:1,new:2,soon:3,ok:4};
   $("#choreStats").innerHTML =
     `<div class="stat red"><b>${cnt("over")}</b><span>Overdue</span></div>` +
+    `<div class="stat" style="color:#e05a00"><b>${cnt("today")}</b><span>Due today</span></div>` +
     `<div class="stat amber"><b>${cnt("soon")+cnt("new")}</b><span>Due soon</span></div>` +
     `<div class="stat green"><b>${cnt("ok")}</b><span>On track</span></div>`;
-  const filt = [["all","All"],["over","Overdue"],["soon","Due soon"],["ok","On track"],["new","Never done"]];
+  const filt = [["all","All"],["over","Overdue"],["today","Due today"],["soon","Due soon"],["ok","On track"],["new","Never done"]];
   $("#choreFilters").innerHTML = filt.map(([k,l])=>`<button class="chip" data-filter="${k}" aria-pressed="${ui.choreFilter===k}">${l}</button>`).join("");
   let list = all.filter(x => (ui.choreFilter==="all" || x.i.status===ui.choreFilter) &&
     (!q || (x.c.name+" "+x.c.area).toLowerCase().includes(q)));
   list.sort((a,b)=> rank[a.i.status]-rank[b.i.status] || (a.i.daysLeft??-9999)-(b.i.daysLeft??-9999) || a.c.name.localeCompare(b.c.name));
+  $("#choreView").innerHTML = [["cards","☰","Cards"],["tiles","▦","Tiles"]].map(([k,ic,l])=>`<button class="chip" data-view="${k}" title="${l} view" aria-pressed="${ui.choreView===k}">${ic}<span class="vl"> ${l}</span></button>`).join("");
   const g = $("#choreGrid");
+  g.className = ui.choreView==="tiles" && list.length ? "tiles" : "grid";
   if (!state.chores.length){
     g.innerHTML = `<div class="glass empty" style="grid-column:1/-1"><div class="big">🧼</div><h3>No chores yet</h3><p>Add what needs doing and how often — e.g. “Change bedsheets” every 2 weeks.</p>
       <button class="btn green" data-act="add-chore">＋ Add a chore</button> <button class="btn ghost" data-act="starter-chores">Add examples</button></div>`;
     return;
   }
   if (!list.length){ g.innerHTML = `<div class="glass empty" style="grid-column:1/-1"><div class="big">🔍</div><p>Nothing matches that filter.</p></div>`; return; }
+  if (ui.choreView==="tiles"){
+    const heads = {over:"Overdue",today:"Due today",new:"Never done",soon:"Due soon",ok:"On track"};
+    let prev = null;
+    g.innerHTML = list.map(({c,i})=>{
+      const h = i.status!==prev ? `<div class="tilehead">${heads[i.status]}</div>` : ""; prev = i.status;
+      return h + `<div class="tile ${i.status}" title="${esc(c.name)}">
+        <button class="tdone" title="Done today" aria-label="Mark ${esc(c.name)} done today" data-act="done-today" data-id="${c.id}">✓</button>
+        <div class="ti">${icon(c.name,"chore")}</div>
+        <h4>${esc(c.name)}</h4>
+        <div class="tl">${i.label}</div>
+        <div class="tm">${everyLabel(c)}${c.area?` · ${esc(c.area)}`:""}</div>
+      </div>`;
+    }).join("");
+    return;
+  }
   g.innerHTML = list.map(({c,i})=>{
     const open = ui.open.has(c.id);
-    const badge = {over:"over",soon:"soon",ok:"ok",new:"new"}[i.status];
+    const badge = i.status;
     const hist = open ? `<div class="hist">${i.logs.length ? `<table><tr><th>Done on</th><th>Gap</th><th>Note</th><th></th></tr>${
       i.logs.map((l,ix)=>{ const prev=i.logs[ix+1]; return `<tr><td>${fmt(l.date)}</td><td class="gap">${prev?plural(dayDiff(prev.date,l.date),"day"):"—"}</td><td>${esc(l.note)}</td><td><button class="xbtn" title="Remove entry" data-act="del-log" data-id="${l.id}">✕</button></td></tr>`;}).join("")}</table>` : "No history yet."}</div>` : "";
-    return `<article class="glass card">
+    return `<article class="glass card st-${i.status}">
       <div class="row1">
         <div class="bubble-ico">${icon(c.name,"chore")}</div>
         <div style="flex:1;min-width:0">
@@ -682,6 +732,7 @@ function starterItems(){
    CLICK HANDLING
    ===================================================================== */
 document.addEventListener("click", e=>{
+  const vchip = e.target.closest("[data-view]"); if (vchip){ ui.choreView=vchip.dataset.view; store.set("hh-view",ui.choreView); return render(); }
   const chip = e.target.closest("[data-filter]"); if (chip){ ui.choreFilter=chip.dataset.filter; return render(); }
   const ichip = e.target.closest("[data-ifilter]"); if (ichip){ ui.itemFilter=ichip.dataset.ifilter; return render(); }
   const b = e.target.closest("[data-act]"); if (!b) return;
