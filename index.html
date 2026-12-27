@@ -85,25 +85,25 @@ h1 small{display:block;font-size:12.5px;font-weight:600;letter-spacing:.5px;colo
 .tab:hover{background:rgba(255,255,255,.5)}
 .tab[aria-selected=true]{
   color:#fff;text-shadow:0 1px 2px rgba(0,60,120,.6);border-color:#0a6fb0;
-  background:linear-gradient(#8fe6ff 0%,#25a9ea 49%,#0a86d4 51%,#3cc7f6 100%);
+  background:linear-gradient(#5cc4f2 0%,#1585cc 49%,#0a68ad 51%,#1a8fd6 100%);
   box-shadow:0 3px 8px rgba(0,100,180,.4),inset 0 1px 0 rgba(255,255,255,.9);
 }
 
 /* ---------- buttons ---------- */
 .btn{
   appearance:none;cursor:pointer;position:relative;overflow:hidden;
-  font:600 14px/1 "Segoe UI",system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,50,100,.55);
-  padding:10px 18px;border-radius:999px;border:1px solid #0a6fb0;
-  background:linear-gradient(#8fe6ff 0%,#25a9ea 49%,#0a86d4 51%,#3cc7f6 100%);
+  font:700 14px/1 "Segoe UI",system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,30,70,.7),0 0 1px rgba(0,30,70,.6);
+  padding:10px 18px;border-radius:999px;border:1px solid #075a96;
+  background:linear-gradient(#5cc4f2 0%,#1585cc 49%,#0a68ad 51%,#1a8fd6 100%);
   box-shadow:0 3px 8px rgba(0,100,180,.35),inset 0 1px 0 rgba(255,255,255,.9);
   transition:filter .15s,transform .1s;
 }
-.btn::after{content:"";position:absolute;left:6%;right:6%;top:2px;height:46%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.65),rgba(255,255,255,.05));pointer-events:none}
+.btn::after{content:"";position:absolute;left:8%;right:8%;top:2px;height:38%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0));pointer-events:none}
 .btn:hover{filter:brightness(1.08) saturate(1.1)}
 .btn:active{transform:translateY(1px);filter:brightness(.95)}
-.btn.green{border-color:#2a8a17;background:linear-gradient(#d4fa80 0%,#5fcf3a 49%,#2e9d1f 51%,#8fe04f 100%);text-shadow:0 1px 2px rgba(0,70,0,.55);box-shadow:0 3px 8px rgba(30,130,20,.35),inset 0 1px 0 rgba(255,255,255,.9)}
-.btn.amber{border-color:#c47400;background:linear-gradient(#ffe99a 0%,#ffb82e 49%,#e48a00 51%,#ffd05a 100%);text-shadow:0 1px 2px rgba(120,60,0,.55);box-shadow:0 3px 8px rgba(200,120,0,.35),inset 0 1px 0 rgba(255,255,255,.9)}
-.btn.red{border-color:#a81c0a;background:linear-gradient(#ffb3a6 0%,#ff5d45 49%,#c8230f 51%,#ff8a70 100%);text-shadow:0 1px 2px rgba(90,0,0,.55)}
+.btn.green{border-color:#1d6b10;background:linear-gradient(#8fd451 0%,#3a9a22 49%,#257d17 51%,#46a82a 100%);text-shadow:0 1px 2px rgba(0,40,0,.7),0 0 1px rgba(0,40,0,.6);box-shadow:0 3px 8px rgba(30,130,20,.35),inset 0 1px 0 rgba(255,255,255,.9)}
+.btn.amber{border-color:#9a5800;background:linear-gradient(#ffc650 0%,#d98000 49%,#b86400 51%,#d98a12 100%);text-shadow:0 1px 2px rgba(80,35,0,.7),0 0 1px rgba(80,35,0,.6);box-shadow:0 3px 8px rgba(200,120,0,.35),inset 0 1px 0 rgba(255,255,255,.9)}
+.btn.red{border-color:#8a1606;background:linear-gradient(#ff8a70 0%,#d8341c 49%,#b01e0b 51%,#d8452c 100%);text-shadow:0 1px 2px rgba(70,0,0,.7),0 0 1px rgba(70,0,0,.6)}
 .btn.ghost{color:var(--ink);text-shadow:none;border-color:#fff;background:linear-gradient(rgba(255,255,255,.95),rgba(214,240,252,.7));box-shadow:0 2px 6px rgba(0,90,160,.2),inset 0 1px 0 #fff}
 .btn.ghost::after{display:none}
 .btn.sm{padding:7px 13px;font-size:12.5px}
@@ -129,7 +129,7 @@ input:focus,select:focus,textarea:focus{border-color:#1fa0e6;box-shadow:inset 0 
 .search{width:200px}
 .filters{display:flex;gap:6px;flex-wrap:wrap}
 .chip{appearance:none;cursor:pointer;font:600 13px "Segoe UI",sans-serif;color:var(--ink-soft);padding:6px 13px;border-radius:999px;border:1px solid #fff;background:rgba(255,255,255,.5)}
-.chip[aria-pressed=true]{color:#fff;border-color:#0a6fb0;background:linear-gradient(#8fe6ff,#25a9ea 49%,#0a86d4 51%,#3cc7f6);text-shadow:0 1px 2px rgba(0,60,120,.5)}
+.chip[aria-pressed=true]{color:#fff;border-color:#0a6fb0;background:linear-gradient(#5cc4f2,#1585cc 49%,#0a68ad 51%,#1a8fd6);text-shadow:0 1px 2px rgba(0,30,70,.7)}
 
 /* ---------- cards ---------- */
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
@@ -214,7 +214,7 @@ dialog h2{margin:0 0 12px;font-size:21px}
 
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;z-index:50;transition:.3s;pointer-events:none;
   padding:11px 20px;border-radius:999px;color:#fff;font-weight:600;text-shadow:0 1px 2px rgba(0,50,100,.5);
-  background:linear-gradient(#8fe6ff,#25a9ea 49%,#0a86d4 51%,#3cc7f6);border:1px solid #0a6fb0;box-shadow:0 8px 24px rgba(0,80,150,.4),inset 0 1px 0 rgba(255,255,255,.9)}
+  background:linear-gradient(#5cc4f2,#1585cc 49%,#0a68ad 51%,#1a8fd6);border:1px solid #0a6fb0;box-shadow:0 8px 24px rgba(0,80,150,.4),inset 0 1px 0 rgba(255,255,255,.9)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .hidden{display:none!important}
 footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--ink-soft)}
