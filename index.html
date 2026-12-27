@@ -121,6 +121,10 @@ input,select,textarea{
   font:15px "Segoe UI",system-ui,sans-serif;color:var(--ink);padding:9px 13px;border-radius:12px;width:100%;
   border:1px solid #8cc9e8;background:linear-gradient(#e3f4fc,#fff 40%);box-shadow:inset 0 2px 4px rgba(0,90,150,.16);outline:none;
 }
+/* iOS Safari gives date inputs a fixed intrinsic width and height; make them fit like other fields */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:2.6em;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.field{min-width:0}
 input:focus,select:focus,textarea:focus{border-color:#1fa0e6;box-shadow:inset 0 2px 4px rgba(0,90,150,.16),0 0 0 3px rgba(60,190,250,.35)}
 .search{width:200px}
 .filters{display:flex;gap:6px;flex-wrap:wrap}
