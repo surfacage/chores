@@ -625,6 +625,12 @@ function openForm({title, fields, submit="Save", help="", onSubmit, extra=""}){
     wrap.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true"); sync(); });
     sync();
   });
+  dlg.querySelectorAll("[data-never]").forEach(b=>{
+    const inp = dlg.querySelector(`input[name="${b.dataset.never}"]`), note = b.closest(".field").querySelector(".nevernote");
+    const sync = () => { const none = !inp.value; note.classList.toggle("hidden", !none); b.setAttribute("aria-pressed", none); b.textContent = none ? "Today" : "Never"; };
+    b.onclick = () => { inp.value = inp.value ? "" : todayISO(); sync(); };
+    inp.addEventListener("input", sync); inp.addEventListener("change", sync); sync();
+  });
   dlg.showModal();
   const first = dlg.querySelector("input,select,textarea"); first && first.focus();
 }
@@ -636,6 +642,9 @@ function fieldHTML(x){
     DOW_ORDER.map(d=>`<button type="button" class="chip" data-d="${d}" aria-pressed="${v.includes(d)}">${DOW[d]}</button>`).join("")}</div>`;
   else if (x.type==="textarea") inp = `<textarea name="${x.name}" rows="2">${esc(v)}</textarea>`;
   else inp = `<input name="${x.name}" type="${x.type||"text"}" value="${esc(v)}" ${x.required?"required":""} ${x.list?`list="${x.list}"`:""} ${x.min!=null?`min="${x.min}"`:""} ${x.step?`step="${x.step}"`:""} ${x.placeholder?`placeholder="${esc(x.placeholder)}"`:""} ${x.readonly?"readonly":""}>`;
+  if (x.never) inp = `<div class="neverwrap" style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0">${inp}</div>
+    <button type="button" class="btn ghost sm" data-never="${x.name}" style="flex:none;padding:12px 14px">Never</button></div>
+    <div class="meta nevernote hidden" style="margin:4px 0 0 4px">Not done yet. Pick a date to change that.</div>`;
   return `<div class="field"><label>${x.label}</label>${inp}</div>`;
 }
 
@@ -651,7 +660,7 @@ function choreForm(c){
       {row:[{name:"every",label:"Or repeat every",type:"number",min:1,required:true,value:c?.every ?? 2},
             {name:"unit",label:"Unit",type:"select",options:["days","weeks","months"],value:c?.unit ?? "weeks"}], id:"intervalRow"},
       {name:"area",label:"Area / room (optional)",value:c?.area,list:"areas",placeholder:"Bedroom"},
-      c ? null : {name:"last",label:"Last done on (optional)",type:"date",value:""},
+      c ? null : {name:"last",label:"Last done on",type:"date",value:todayISO(),never:true},
       {name:"notes",label:"Notes (optional)",type:"textarea",value:c?.notes}
     ].filter(Boolean),
     onSubmit(d){
