@@ -265,58 +265,68 @@ button,.btn,.chip,.tab{-webkit-tap-highlight-color:transparent;touch-action:mani
 }
 @media(max-width:380px){.two{grid-template-columns:1fr}}
 
-/* ---------- beauty tab: vaporwave with Roman busts (only while body.vapor is on) ---------- */
-body.vapor{
-  --ink:#3a1160; --ink-soft:#75419a; --glass:rgba(255,240,252,.72); --glass-edge:rgba(255,255,255,.9);
-  background:linear-gradient(180deg,#5a2bb0 0%,#a63fc6 26%,#ff7ac0 55%,#ffb7a8 76%,#8ff0ee 100%) fixed;
+/* ---------- beauty tab: Memphis style (only while body.memphis is on) ---------- */
+body.memphis{
+  --ink:#171717; --ink-soft:#4d4a55; --glass:#fff; --glass-edge:#171717;
+  --pink:#ff7aa8; --yellow:#ffd23f; --teal:#2ec4b6; --blue:#4d6bff; --coral:#ff6b4a; --lilac:#c9b6ff;
+  background:#fdf3e3;
 }
-body.vapor::before{background:
-  radial-gradient(50vmax 34vmax at 10% -6%,rgba(130,240,255,.5),rgba(130,240,255,0) 65%),
-  radial-gradient(44vmax 30vmax at 95% 20%,rgba(255,150,225,.55),rgba(255,150,225,0) 65%)}
-body.vapor .hill,body.vapor #bubbles{display:none}
-body.vapor h1,body.vapor h1 small{text-shadow:0 1px 3px rgba(50,0,90,.7)}
-body.vapor .orb{background:radial-gradient(circle at 35% 30%,#fff 0,#ffd3f0 18%,#ff7ac8 55%,#7a2fc4 100%);box-shadow:0 6px 16px rgba(80,0,130,.4),inset 0 -6px 10px rgba(80,0,130,.35)}
-body.vapor .glass{box-shadow:0 10px 32px rgba(80,0,120,.28),inset 0 1px 0 #fff}
-body.vapor .tab[aria-selected=true],body.vapor .chip[aria-pressed=true],body.vapor .btn:not(.ghost):not(.red),body.vapor #toast{
-  border-color:#6a1c9c;background:linear-gradient(#e052b4 0%,#b02c9c 49%,#8a2496 51%,#8a3cc4 100%);text-shadow:0 1px 2px rgba(50,0,80,.7)}
-body.vapor .btn:not(.ghost):not(.red){box-shadow:0 3px 8px rgba(110,0,140,.35),inset 0 1px 0 rgba(255,255,255,.7)}
-body.vapor .btn.teal:not(.ghost){border-color:#0b5f78;background:linear-gradient(#2fa9b8 0%,#12819a 49%,#0b6a84 51%,#2585a6 100%)}
-body.vapor .btn.ghost{background:linear-gradient(#fff,rgba(250,222,246,.8))}
-body.vapor input,body.vapor select,body.vapor textarea{border-color:#d39be0;background:linear-gradient(#fbeafa,#fff 40%);box-shadow:inset 0 2px 4px rgba(100,0,130,.14)}
-body.vapor input:focus,body.vapor select:focus,body.vapor textarea:focus{border-color:#c23bb0;box-shadow:0 0 0 3px rgba(255,120,210,.35)}
-body.vapor dialog{background:linear-gradient(#fff6fd,#f3e2ff)}
-body.vapor dialog::backdrop{background:radial-gradient(circle,rgba(255,120,200,.4),rgba(50,0,100,.6))}
-body.vapor .dlgfoot{background:linear-gradient(rgba(246,232,255,0),#f4e4ff 40%)}
-body.vapor .bubble-ico{background:radial-gradient(circle at 35% 28%,#fff,#ffe0f6 40%,#d9a6f5 100%);box-shadow:0 3px 8px rgba(110,0,140,.3),inset 0 -4px 8px rgba(150,60,200,.2)}
-body.vapor .aqua{background:linear-gradient(#e7c9f0,#fbeefc);border-color:#d39be0;box-shadow:inset 0 2px 4px rgba(100,0,130,.2)}
-body.vapor .aqua i.ok{background:linear-gradient(#6fe6e0,#1590a8)}
-body.vapor .badge.ok{background:linear-gradient(#2ba3b0,#0c6f88);border-color:#0b5f78}
-body.vapor .badge.new{background:linear-gradient(#a86ae0,#7434b8);border-color:#5f259c}
-body.vapor .card h3,body.vapor dialog h2{font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;letter-spacing:.2px}
-body.vapor .chip[aria-pressed=false]{background:rgba(255,245,253,.82);color:#5f2d86}
-body.vapor #beautyGrid .actions .btn{flex:none}
-@media(min-width:701px){body.vapor #beautyGrid .actions{gap:5px}body.vapor #beautyGrid .actions .btn{padding:8px 7px;font-size:12px}}
-body.vapor footer{color:#3a1160}
-.stat.violet b{color:#7434b8}.stat.teal b{color:#0c6f88}
-.temple{position:relative;height:270px;margin-bottom:14px;border-radius:22px;overflow:hidden;border:2px solid rgba(255,255,255,.85);
-  background:linear-gradient(#2a0f63 0%,#7a2bb0 34%,#f45fb0 64%,#ffc2a1 72%);box-shadow:0 12px 34px rgba(70,0,110,.45)}
-.temple .sun{position:absolute;left:50%;top:26px;width:200px;height:200px;margin-left:-100px;border-radius:50%;
-  background:linear-gradient(#fff08a,#ff9a6a 45%,#ff3f9c);
-  -webkit-mask:repeating-linear-gradient(#000 0 13px,transparent 13px 18px);mask:repeating-linear-gradient(#000 0 13px,transparent 13px 18px)}
-.temple .floor{position:absolute;left:-60%;right:-60%;top:70%;height:240px;transform:perspective(170px) rotateX(58deg);transform-origin:top;
-  background:repeating-linear-gradient(90deg,rgba(150,255,250,.85) 0 2px,transparent 2px 44px),repeating-linear-gradient(rgba(150,255,250,.85) 0 2px,transparent 2px 30px),#4a1690}
-.temple img{position:absolute;bottom:-6px;filter:drop-shadow(5px 0 0 rgba(90,245,245,.6)) drop-shadow(0 6px 10px rgba(30,0,70,.5))}
-.temple .b1{height:92%;left:50%;transform:translateX(-50%)}
-.temple .b2{height:76%;left:7%}
-.temple .b3{height:76%;right:7%}
-.temple .sign{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;pointer-events:none;
-  font:italic 700 34px/1.1 "Palatino Linotype",Palatino,Georgia,serif;letter-spacing:12px;text-indent:12px;text-shadow:2px 2px 0 #d0188f,-1px -1px 0 #20c4d0,0 3px 12px rgba(30,0,70,.9)}
-.empty .bust{height:150px;display:block;margin:0 auto 6px}
+body.memphis::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='5'%3E%3Cpath d='M18 40l12-12 12 12 12-12 12 12 12-12' stroke='%23ff7aa8'/%3E%3Cpath d='M150 205q8-14 16 0t16 0 16 0 16 0' stroke='%234d6bff'/%3E%3Ccircle cx='205' cy='50' r='13' stroke='%232ec4b6'/%3E%3Cpath d='M50 150l26 8-19 19z' fill='%23ffd23f' stroke='none'/%3E%3Cpath d='M128 96l14 14M224 132l-12 16M30 226l16-6M118 24l4 16' stroke='%23171717' stroke-width='4'/%3E%3Cpath d='M96 236a15 15 0 0 1 30 0z' fill='%23ff6b4a' stroke='none'/%3E%3Cg fill='%23171717'%3E%3Ccircle cx='158' cy='150' r='2.5'/%3E%3Ccircle cx='168' cy='150' r='2.5'/%3E%3Ccircle cx='178' cy='150' r='2.5'/%3E%3Ccircle cx='158' cy='160' r='2.5'/%3E%3Ccircle cx='168' cy='160' r='2.5'/%3E%3Ccircle cx='178' cy='160' r='2.5'/%3E%3C/g%3E%3C/svg%3E")}
+body.memphis .hill,body.memphis #bubbles,body.memphis .glass::before,body.memphis .orb::after,body.memphis .btn::after,body.memphis .aqua i::after{display:none}
+body.memphis h1{color:#171717;text-shadow:3px 3px 0 var(--yellow)}
+body.memphis h1 small{color:#171717;text-shadow:none}
+body.memphis .brand{background:#fff;border:3px solid #171717;border-radius:14px;padding:8px 18px 8px 10px;box-shadow:5px 5px 0 var(--blue)}
+body.memphis .orb{background:var(--pink);border:3px solid #171717;box-shadow:4px 4px 0 var(--teal)}
+body.memphis .glass{-webkit-backdrop-filter:none;backdrop-filter:none;border:3px solid #171717;border-radius:14px;box-shadow:6px 6px 0 #171717}
+body.memphis .pill,body.memphis .stat{background:#fff;border:2.5px solid #171717;box-shadow:none}
+body.memphis .stat{border-radius:10px}
+body.memphis .stat.red{background:#ffc2b5}body.memphis .stat.amber{background:#ffe58f}body.memphis .stat.teal{background:#aeeee6}body.memphis .stat.violet{background:#ddd0ff}
+body.memphis .stat b,body.memphis .stat span{color:#171717}
+body.memphis .tab{color:#171717;border-radius:9px}
+body.memphis .tab:hover{background:#fff0b8}
+body.memphis .tab[aria-selected=true]{background:var(--yellow);color:#171717;text-shadow:none;border:2.5px solid #171717;box-shadow:none}
+body.memphis .btn{color:#171717;text-shadow:none;background:var(--pink);border:2.5px solid #171717;border-radius:9px;box-shadow:3px 3px 0 #171717}
+body.memphis .btn:hover{filter:none;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #171717}
+body.memphis .btn:active{transform:translate(3px,3px);box-shadow:none}
+body.memphis .btn.green,body.memphis .btn.teal{background:#4fd6c9}
+body.memphis .btn.ghost{background:#fff}
+body.memphis .chip{color:#171717;background:#fff;border:2.5px solid #171717;border-radius:8px}
+body.memphis .chip[aria-pressed=true]{color:#fff;text-shadow:none;background:#171717}
+body.memphis input,body.memphis select,body.memphis textarea{color:#171717;background:#fff;border:2.5px solid #171717;border-radius:8px;box-shadow:none}
+body.memphis input:focus,body.memphis select:focus,body.memphis textarea:focus{box-shadow:4px 4px 0 var(--blue)}
+body.memphis dialog{background:#fff;border:3px solid #171717;border-radius:16px;box-shadow:9px 9px 0 var(--pink)}
+body.memphis dialog::backdrop{background:rgba(23,23,23,.55);backdrop-filter:none}
+body.memphis .dlgfoot{background:#fff;padding-bottom:4px}
+body.memphis #toast{color:#171717;text-shadow:none;background:var(--yellow);border:2.5px solid #171717;border-radius:9px;box-shadow:4px 4px 0 #171717}
+body.memphis footer{color:#171717;background:#fdf3e3;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;padding:4px 12px}
+body.memphis .card{padding-left:12px;padding-right:12px}
+body.memphis .card h3,body.memphis dialog h2{font-weight:800}
+body.memphis .bubble-ico{border:2.5px solid #171717;box-shadow:none;background:#ffc2b5}
+body.memphis .card:nth-child(4n+2) .bubble-ico{background:#8fe5dc;border-radius:10px}
+body.memphis .card:nth-child(4n+3) .bubble-ico{background:#ffb3cd}
+body.memphis .card:nth-child(4n) .bubble-ico{background:var(--lilac);border-radius:10px}
+body.memphis .card:nth-child(4n+1){box-shadow:6px 6px 0 var(--pink)}
+body.memphis .card:nth-child(4n+2){box-shadow:6px 6px 0 var(--teal)}
+body.memphis .card:nth-child(4n+3){box-shadow:6px 6px 0 var(--yellow)}
+body.memphis .card:nth-child(4n){box-shadow:6px 6px 0 var(--blue)}
+body.memphis .card.st-over{background:#ffd9d0;border:3px solid #171717;box-shadow:6px 6px 0 #d7301a}
+body.memphis .card.st-soon{background:#fff1bd;border:3px solid #171717}
+body.memphis .badge{color:#171717;text-shadow:none;border:2px solid #171717;border-radius:6px}
+body.memphis .badge.ok{background:#8fe5dc}body.memphis .badge.new{background:var(--lilac)}body.memphis .badge.soon{background:var(--yellow)}
+body.memphis .badge.over{background:#d7301a;color:#fff}body.memphis .badge.info{background:#ddd}
+body.memphis .aqua{height:16px;border-radius:5px;background:#fff;border:2.5px solid #171717;box-shadow:none}
+body.memphis .aqua i{border-radius:0;border-right:2.5px solid #171717}
+body.memphis .aqua i.ok{background:var(--teal)}body.memphis .aqua i.new{background:var(--lilac)}body.memphis .aqua i.soon{background:var(--yellow)}
+body.memphis .aqua i.over{border-right:0;background:repeating-linear-gradient(45deg,#d7301a 0 8px,#171717 8px 14px)}
+body.memphis #beautyGrid .actions .btn{flex:none}
+.memphisart{height:270px;margin-bottom:20px;border:3px solid #171717;border-radius:14px;overflow:hidden;box-shadow:6px 6px 0 #171717}
+.memphisart svg{display:block;width:100%;height:100%}
+.empty .art{width:150px;display:block;margin:0 auto 10px}
+@media(min-width:701px){body.memphis #beautyGrid .actions{gap:7px}body.memphis #beautyGrid .actions .btn{padding:8px 6px;font-size:12px}}
 @media(max-width:700px){
-  .temple{height:205px;margin-bottom:12px}
-  .temple .sun{width:160px;height:160px;margin-left:-80px;top:16px}
-  .temple .b2{left:-3%;height:68%}.temple .b3{right:-2%;height:68%}
-  .temple .sign{font-size:25px;letter-spacing:8px;text-indent:8px}
+  .memphisart{height:205px;margin-bottom:16px}
+  body.memphis .tabs{box-shadow:4px 4px 0 #171717}
+  body.memphis dialog{border-radius:16px 16px 0 0;box-shadow:none}
   .tab .lg{display:none}.tab{padding:13px 2px;white-space:nowrap}
 }
 </style>
@@ -349,7 +359,7 @@ body.vapor footer{color:#3a1160}
   <nav class="glass tabs" role="tablist">
     <button class="tab" role="tab" id="tabChores" aria-selected="true">🧹 Chores</button>
     <button class="tab" role="tab" id="tabItems" aria-selected="false">🛒 Pantry<span class="lg"> &amp; Supplies</span></button>
-    <button class="tab" role="tab" id="tabBeauty" aria-selected="false">🏛️ Beauty</button>
+    <button class="tab" role="tab" id="tabBeauty" aria-selected="false">💄 Beauty</button>
   </nav>
 
   <!-- CHORES -->
@@ -381,14 +391,51 @@ body.vapor footer{color:#3a1160}
     <div class="grid" id="itemGrid"></div>
   </section>
 
-  <!-- BEAUTY & WELLNESS. Bust photos: The Met Open Access (CC0), see README -->
+  <!-- BEAUTY & WELLNESS. -->
   <section id="secBeauty" class="hidden">
-    <div class="temple" role="img" aria-label="Three Roman marble busts in front of a neon sunset">
-      <div class="sun"></div><div class="floor"></div>
-      <img class="b2" src="busts/man-cloak.webp" alt="" loading="lazy">
-      <img class="b3" src="busts/woman-crown.webp" alt="" loading="lazy">
-      <img class="b1" src="busts/woman-draped.webp" alt="" loading="lazy">
-      <div class="sign">BEAUTY</div>
+    <div class="memphisart">
+      <svg viewBox="0 0 1030 270" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Beauty, in Memphis style: geometric bottles, lipstick and a mirror among squiggles and bold shapes">
+        <defs>
+          <pattern id="mDots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.6" fill="#171717"/></pattern>
+          <pattern id="mStripe" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#fff"/><rect width="8" height="16" fill="#171717"/></pattern>
+          <pattern id="mCheck" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#fff"/><path d="M0 0h14v14H0zM14 14h14v14H14z" fill="#171717"/></pattern>
+          <pattern id="mSquig" width="44" height="34" patternUnits="userSpaceOnUse"><path d="M5 11q5-9 10 0t10 0M27 27q4-7 8 0M8 27l6-5" fill="none" stroke="#171717" stroke-width="3.5" stroke-linecap="round"/></pattern>
+        </defs>
+        <rect width="1030" height="270" fill="#ffb3cd"/>
+        <path d="M0 0H330L215 242H0Z" fill="#8fe5dc"/><path d="M0 0H330L215 242H0Z" fill="url(#mSquig)" opacity=".9"/>
+        <path d="M800 0H1030V242H715Z" fill="#4d6bff"/>
+        <circle cx="520" cy="150" r="118" fill="#ffd23f"/>
+        <path d="M640 40h110v90H640z" fill="url(#mDots)"/>
+        <rect y="224" width="1030" height="46" fill="url(#mCheck)"/>
+        <g stroke="#171717" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M0 224H1030"/>
+          <!-- left: stacked totem -->
+          <rect x="62" y="164" width="104" height="60" fill="#ff6b4a"/><path d="M74 164a40 40 0 0 1 80 0z" fill="#ffd23f"/><path d="M94 124L114 78 134 124Z" fill="#ff7aa8"/><circle cx="114" cy="62" r="15" fill="#4d6bff"/>
+          <rect x="188" y="134" width="34" height="90" fill="url(#mStripe)"/><path d="M178 134h54l-10-22h-34z" fill="#c9b6ff"/>
+          <!-- lipstick -->
+          <rect x="296" y="176" width="46" height="48" fill="#171717"/><rect x="302" y="150" width="34" height="26" fill="#ffd23f"/><path d="M306 150v-26l26-16v42z" fill="#ff3f6e"/>
+          <!-- cream jar -->
+          <rect x="360" y="178" width="78" height="46" rx="9" fill="#fff"/><rect x="354" y="158" width="90" height="20" rx="4" fill="#2ec4b6"/><path d="M374 203q6-10 12 0t12 0 12 0 12 0" fill="none"/>
+          <!-- perfume -->
+          <circle cx="507" cy="178" r="46" fill="#c9b6ff"/><path d="M465 196a46 46 0 0 0 84 0z" fill="#ff7aa8"/><rect x="493" y="114" width="28" height="18" fill="#fff"/><rect x="487" y="98" width="40" height="16" fill="#ff6b4a"/>
+          <!-- pump bottle -->
+          <path d="M570 224V148l14-16h34l14 16v76z" fill="#2ec4b6"/><rect x="570" y="168" width="62" height="32" fill="url(#mStripe)"/><path d="M601 132v-18M580 114h36" stroke-width="8"/>
+          <!-- mirror -->
+          <path d="M692 180v44M668 224h48" stroke-width="8"/><circle cx="692" cy="146" r="38" fill="#ff6b4a"/><circle cx="692" cy="146" r="25" fill="#fff"/><path d="M682 154l16-18M694 158l10-11" fill="none"/>
+          <!-- right: arch, cone, steps -->
+          <path d="M786 224v-70a46 46 0 0 1 92 0v70h-26v-70a20 20 0 0 0-40 0v70z" fill="#ffd23f"/>
+          <path d="M898 224L932 108 966 224Z" fill="url(#mStripe)"/><circle cx="932" cy="92" r="17" fill="#ff7aa8"/>
+          <path d="M976 224v-46h27v-40h40v86z" fill="#2ec4b6"/>
+          <!-- confetti -->
+          <path d="M826 50l14-15 14 15 14-15 14 15 14-15" fill="none" stroke="#ffd23f" stroke-width="8"/>
+          <path d="M966 34l30 10-22 21z" fill="#ff6b4a"/><path d="M258 36l24 7-17 18z" fill="#ffd23f"/>
+          <path d="M768 74l12-18M744 196l10 12M262 168l12-12M900 74l8 14" stroke-width="6" fill="none"/>
+        </g>
+        <g font-family="'Arial Black','Avenir Next','Segoe UI',Arial,sans-serif" font-weight="900" font-size="66" text-anchor="middle" stroke="#171717" stroke-width="7" stroke-linejoin="round" paint-order="stroke">
+          <g transform="translate(5 5)" fill="#171717"><text transform="translate(345 78) rotate(-7)">B</text><text transform="translate(413 72) rotate(5)">E</text><text transform="translate(483 78) rotate(-4)">A</text><text transform="translate(554 72) rotate(6)">U</text><text transform="translate(622 78) rotate(-6)">T</text><text transform="translate(688 72) rotate(7)">Y</text></g>
+          <text transform="translate(345 78) rotate(-7)" fill="#ffd23f">B</text><text transform="translate(413 72) rotate(5)" fill="#fff">E</text><text transform="translate(483 78) rotate(-4)" fill="#2ec4b6">A</text><text transform="translate(554 72) rotate(6)" fill="#ff7aa8">U</text><text transform="translate(622 78) rotate(-6)" fill="#ffd23f">T</text><text transform="translate(688 72) rotate(7)" fill="#ff6b4a">Y</text>
+        </g>
+      </svg>
     </div>
     <div class="glass sechead">
       <div class="stats" id="beautyStats"></div>
@@ -540,8 +587,8 @@ function render(){
   $("#secItems").classList.toggle("hidden", ui.tab!=="items");
   $("#secBeauty").classList.toggle("hidden", ui.tab!=="beauty");
   $("#tabBeauty").setAttribute("aria-selected", ui.tab==="beauty");
-  document.body.classList.toggle("vapor", ui.tab==="beauty");
-  $("meta[name=theme-color]").content = ui.tab==="beauty" ? "#5a2bb0" : "#3fb6f0";
+  document.body.classList.toggle("memphis", ui.tab==="beauty");
+  $("meta[name=theme-color]").content = ui.tab==="beauty" ? "#ffb3cd" : "#3fb6f0";
   $("#tabChores").setAttribute("aria-selected", ui.tab==="chores");
   $("#tabItems").setAttribute("aria-selected", ui.tab==="items");
   if (ui.tab==="chores") renderChores(); else if (ui.tab==="beauty") renderBeauty(); else renderItems();
@@ -739,7 +786,7 @@ function renderBeauty(){
   list.sort((x,y)=> rank[x.i.status]-rank[y.i.status] || (x.i.by||"9999").localeCompare(y.i.by||"9999") || x.b.name.localeCompare(y.b.name));
   const g = $("#beautyGrid");
   if (!state.beauty.length){
-    g.innerHTML = `<div class="glass empty" style="grid-column:1/-1"><img class="bust" src="busts/woman-crown.webp" alt=""><h3>Your shelf is empty</h3><p>Add skincare, makeup, hair, fragrance and vitamins. Log the day you open something and see when to replace it.</p>
+    g.innerHTML = `<div class="glass empty" style="grid-column:1/-1"><svg class="art" viewBox="0 0 150 90" stroke="#171717" stroke-width="4" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="46" width="32" height="38" fill="#171717"/><rect x="18" y="28" width="24" height="18" fill="#ffd23f"/><path d="M21 28V12l18-8v24z" fill="#ff3f6e"/><circle cx="76" cy="58" r="26" fill="#c9b6ff"/><rect x="66" y="18" width="20" height="14" fill="#ff6b4a"/><rect x="112" y="50" width="32" height="34" fill="#fff"/><rect x="108" y="36" width="40" height="14" fill="#2ec4b6"/></svg><h3>Your shelf is empty</h3><p>Add skincare, makeup, hair, fragrance and vitamins. Log the day you open something and see when to replace it.</p>
       <button class="btn" data-act="add-beauty">＋ Add a product</button></div>`;
     return;
   }
@@ -822,7 +869,7 @@ function restockForm(b){
     onSubmit(d){
       const v = {qty:Math.max(1,parseInt(d.qty,10)||1),bought:d.bought,expires:d.expires,opened:""};
       if (b.qty) state.beauty.push({...b,...v,id:uid("b_")}); else Object.assign(b,v);
-      changed(); toast("Added to your shelf 🏛️");
+      changed(); toast("Added to your shelf 💄");
     }});
 }
 
