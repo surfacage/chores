@@ -264,6 +264,61 @@ button,.btn,.chip,.tab{-webkit-tap-highlight-color:transparent;touch-action:mani
   .glass{-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4)}
 }
 @media(max-width:380px){.two{grid-template-columns:1fr}}
+
+/* ---------- beauty tab: vaporwave with Roman busts (only while body.vapor is on) ---------- */
+body.vapor{
+  --ink:#3a1160; --ink-soft:#75419a; --glass:rgba(255,240,252,.72); --glass-edge:rgba(255,255,255,.9);
+  background:linear-gradient(180deg,#5a2bb0 0%,#a63fc6 26%,#ff7ac0 55%,#ffb7a8 76%,#8ff0ee 100%) fixed;
+}
+body.vapor::before{background:
+  radial-gradient(50vmax 34vmax at 10% -6%,rgba(130,240,255,.5),rgba(130,240,255,0) 65%),
+  radial-gradient(44vmax 30vmax at 95% 20%,rgba(255,150,225,.55),rgba(255,150,225,0) 65%)}
+body.vapor .hill,body.vapor #bubbles{display:none}
+body.vapor h1,body.vapor h1 small{text-shadow:0 1px 3px rgba(50,0,90,.7)}
+body.vapor .orb{background:radial-gradient(circle at 35% 30%,#fff 0,#ffd3f0 18%,#ff7ac8 55%,#7a2fc4 100%);box-shadow:0 6px 16px rgba(80,0,130,.4),inset 0 -6px 10px rgba(80,0,130,.35)}
+body.vapor .glass{box-shadow:0 10px 32px rgba(80,0,120,.28),inset 0 1px 0 #fff}
+body.vapor .tab[aria-selected=true],body.vapor .chip[aria-pressed=true],body.vapor .btn:not(.ghost):not(.red),body.vapor #toast{
+  border-color:#6a1c9c;background:linear-gradient(#e052b4 0%,#b02c9c 49%,#8a2496 51%,#8a3cc4 100%);text-shadow:0 1px 2px rgba(50,0,80,.7)}
+body.vapor .btn:not(.ghost):not(.red){box-shadow:0 3px 8px rgba(110,0,140,.35),inset 0 1px 0 rgba(255,255,255,.7)}
+body.vapor .btn.teal:not(.ghost){border-color:#0b5f78;background:linear-gradient(#2fa9b8 0%,#12819a 49%,#0b6a84 51%,#2585a6 100%)}
+body.vapor .btn.ghost{background:linear-gradient(#fff,rgba(250,222,246,.8))}
+body.vapor input,body.vapor select,body.vapor textarea{border-color:#d39be0;background:linear-gradient(#fbeafa,#fff 40%);box-shadow:inset 0 2px 4px rgba(100,0,130,.14)}
+body.vapor input:focus,body.vapor select:focus,body.vapor textarea:focus{border-color:#c23bb0;box-shadow:0 0 0 3px rgba(255,120,210,.35)}
+body.vapor dialog{background:linear-gradient(#fff6fd,#f3e2ff)}
+body.vapor dialog::backdrop{background:radial-gradient(circle,rgba(255,120,200,.4),rgba(50,0,100,.6))}
+body.vapor .dlgfoot{background:linear-gradient(rgba(246,232,255,0),#f4e4ff 40%)}
+body.vapor .bubble-ico{background:radial-gradient(circle at 35% 28%,#fff,#ffe0f6 40%,#d9a6f5 100%);box-shadow:0 3px 8px rgba(110,0,140,.3),inset 0 -4px 8px rgba(150,60,200,.2)}
+body.vapor .aqua{background:linear-gradient(#e7c9f0,#fbeefc);border-color:#d39be0;box-shadow:inset 0 2px 4px rgba(100,0,130,.2)}
+body.vapor .aqua i.ok{background:linear-gradient(#6fe6e0,#1590a8)}
+body.vapor .badge.ok{background:linear-gradient(#2ba3b0,#0c6f88);border-color:#0b5f78}
+body.vapor .badge.new{background:linear-gradient(#a86ae0,#7434b8);border-color:#5f259c}
+body.vapor .card h3,body.vapor dialog h2{font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;letter-spacing:.2px}
+body.vapor .chip[aria-pressed=false]{background:rgba(255,245,253,.82);color:#5f2d86}
+body.vapor #beautyGrid .actions .btn{flex:none}
+@media(min-width:701px){body.vapor #beautyGrid .actions{gap:6px}body.vapor #beautyGrid .actions .btn{padding:8px 10px}}
+body.vapor footer{color:#3a1160}
+.stat.violet b{color:#7434b8}.stat.teal b{color:#0c6f88}
+.temple{position:relative;height:270px;margin-bottom:14px;border-radius:22px;overflow:hidden;border:2px solid rgba(255,255,255,.85);
+  background:linear-gradient(#2a0f63 0%,#7a2bb0 34%,#f45fb0 64%,#ffc2a1 72%);box-shadow:0 12px 34px rgba(70,0,110,.45)}
+.temple .sun{position:absolute;left:50%;top:26px;width:200px;height:200px;margin-left:-100px;border-radius:50%;
+  background:linear-gradient(#fff08a,#ff9a6a 45%,#ff3f9c);
+  -webkit-mask:repeating-linear-gradient(#000 0 13px,transparent 13px 18px);mask:repeating-linear-gradient(#000 0 13px,transparent 13px 18px)}
+.temple .floor{position:absolute;left:-60%;right:-60%;top:70%;height:240px;transform:perspective(170px) rotateX(58deg);transform-origin:top;
+  background:repeating-linear-gradient(90deg,rgba(150,255,250,.85) 0 2px,transparent 2px 44px),repeating-linear-gradient(rgba(150,255,250,.85) 0 2px,transparent 2px 30px),#4a1690}
+.temple img{position:absolute;bottom:-6px;filter:drop-shadow(5px 0 0 rgba(90,245,245,.6)) drop-shadow(0 6px 10px rgba(30,0,70,.5))}
+.temple .b1{height:92%;left:50%;transform:translateX(-50%)}
+.temple .b2{height:76%;left:7%}
+.temple .b3{height:76%;right:7%}
+.temple .sign{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;pointer-events:none;
+  font:italic 700 34px/1.1 "Palatino Linotype",Palatino,Georgia,serif;letter-spacing:12px;text-indent:12px;text-shadow:2px 2px 0 #d0188f,-1px -1px 0 #20c4d0,0 3px 12px rgba(30,0,70,.9)}
+.empty .bust{height:150px;display:block;margin:0 auto 6px}
+@media(max-width:700px){
+  .temple{height:205px;margin-bottom:12px}
+  .temple .sun{width:160px;height:160px;margin-left:-80px;top:16px}
+  .temple .b2{left:-3%;height:68%}.temple .b3{right:-2%;height:68%}
+  .temple .sign{font-size:25px;letter-spacing:8px;text-indent:8px}
+  .tab .lg{display:none}.tab{padding:13px 2px;white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -281,7 +336,7 @@ button,.btn,.chip,.tab{-webkit-tap-highlight-color:transparent;touch-action:mani
   <header class="top">
     <div class="brand">
       <div class="orb">🏡</div>
-      <h1>Fresh Home<small>CHORES &amp; PANTRY TRACKER</small></h1>
+      <h1>Fresh Home<small>CHORES, PANTRY &amp; BEAUTY</small></h1>
     </div>
     <div class="syncbar">
       <span class="pill" id="syncPill">Local only</span>
@@ -293,7 +348,8 @@ button,.btn,.chip,.tab{-webkit-tap-highlight-color:transparent;touch-action:mani
 
   <nav class="glass tabs" role="tablist">
     <button class="tab" role="tab" id="tabChores" aria-selected="true">🧹 Chores</button>
-    <button class="tab" role="tab" id="tabItems" aria-selected="false">🛒 Pantry &amp; Supplies</button>
+    <button class="tab" role="tab" id="tabItems" aria-selected="false">🛒 Pantry<span class="lg"> &amp; Supplies</span></button>
+    <button class="tab" role="tab" id="tabBeauty" aria-selected="false">🏛️ Beauty</button>
   </nav>
 
   <!-- CHORES -->
@@ -323,6 +379,26 @@ button,.btn,.chip,.tab{-webkit-tap-highlight-color:transparent;touch-action:mani
     </div>
     <div class="filters" id="itemFilters" style="margin:0 4px 14px"></div>
     <div class="grid" id="itemGrid"></div>
+  </section>
+
+  <!-- BEAUTY & WELLNESS. Bust photos: The Met Open Access (CC0), see README -->
+  <section id="secBeauty" class="hidden">
+    <div class="temple" role="img" aria-label="Three Roman marble busts in front of a neon sunset">
+      <div class="sun"></div><div class="floor"></div>
+      <img class="b2" src="busts/man-cloak.webp" alt="" loading="lazy">
+      <img class="b3" src="busts/woman-crown.webp" alt="" loading="lazy">
+      <img class="b1" src="busts/woman-draped.webp" alt="" loading="lazy">
+      <div class="sign">BEAUTY</div>
+    </div>
+    <div class="glass sechead">
+      <div class="stats" id="beautyStats"></div>
+      <div class="tools">
+        <input class="search" id="beautySearch" type="search" placeholder="Search products…">
+        <button class="btn" data-act="add-beauty">＋ New product</button>
+      </div>
+    </div>
+    <div class="filters" id="beautyFilters" style="margin:0 4px 14px"></div>
+    <div class="grid" id="beautyGrid"></div>
   </section>
 
   <footer>Data lives in one Excel workbook — edit it in Excel if you like, this app will read it back.</footer>
@@ -361,9 +437,9 @@ const cfg = Object.assign({}, DEFAULTS, store.get("hh-cfg") || {});
 for (const k of ["clientId","tenant","filePath"]) cfg[k] = DEFAULTS[k];
 
 /* ---------- state ---------- */
-let state = store.get("hh-data") || { chores:[], choreLog:[], items:[], purchases:[] };
-for (const k of ["chores","choreLog","items","purchases"]) state[k] = state[k] || [];
-const ui = { tab:"chores", choreFilter:"all", itemFilter:"all", open:new Set(), choreView:store.get("hh-view")==="tiles"?"tiles":"cards" };
+let state = store.get("hh-data") || { chores:[], choreLog:[], items:[], purchases:[], beauty:[] };
+for (const k of ["chores","choreLog","items","purchases","beauty"]) state[k] = state[k] || [];
+const ui = { tab:"chores", choreFilter:"all", itemFilter:"all", beautyFilter:"all", open:new Set(), choreView:store.get("hh-view")==="tiles"?"tiles":"cards" };
 
 /* ---------- tiny utils ---------- */
 const $ = (s, r=document) => r.querySelector(s);
@@ -462,9 +538,13 @@ function itemInfo(it){
 function render(){
   $("#secChores").classList.toggle("hidden", ui.tab!=="chores");
   $("#secItems").classList.toggle("hidden", ui.tab!=="items");
+  $("#secBeauty").classList.toggle("hidden", ui.tab!=="beauty");
+  $("#tabBeauty").setAttribute("aria-selected", ui.tab==="beauty");
+  document.body.classList.toggle("vapor", ui.tab==="beauty");
+  $("meta[name=theme-color]").content = ui.tab==="beauty" ? "#5a2bb0" : "#3fb6f0";
   $("#tabChores").setAttribute("aria-selected", ui.tab==="chores");
   $("#tabItems").setAttribute("aria-selected", ui.tab==="items");
-  if (ui.tab==="chores") renderChores(); else renderItems();
+  if (ui.tab==="chores") renderChores(); else if (ui.tab==="beauty") renderBeauty(); else renderItems();
 }
 
 function renderChores(){
@@ -601,12 +681,158 @@ function renderItems(){
 }
 
 /* =====================================================================
+   BEAUTY & WELLNESS
+   Each entry is one batch bought together: qty counts what is left,
+   including the one in use. Buying more later makes a new entry, so every
+   batch keeps its own dates.
+   ===================================================================== */
+// [type, icon, usual months after opening]. Typical ranges from the AAD, GoodRx, Ulta and Mecca guides;
+// the open-jar symbol on the packaging beats these. Blank = go by the printed date only.
+const BEAUTY_TYPES = [
+  ["Cleanser","🫧",12],["Toner","💧",12],["Serum","🧪",9],["Vitamin C","🍊",4],["Retinol","🌙",9],["Moisturizer","🧴",12],
+  ["Eye cream","👁️",9],["Face mask","🎭",12],["Sunscreen","☀️",12],["Lip balm","👄",12],
+  ["Mascara","🪄",3],["Liquid eyeliner","🖋️",3],["Eyeliner or brow pencil","✏️",12],["Eyeshadow","🎨",24],
+  ["Foundation or concealer","🥚",9],["Powder, blush or bronzer","🌸",24],["Cream or liquid blush","🍑",9],["Lipstick","💄",18],["Lip gloss","💋",9],
+  ["Shampoo or conditioner","🚿",12],["Hair styling","💇",12],["Body wash","🛁",12],["Body lotion","🧴",12],["Deodorant","🌿",12],
+  ["Perfume","🌹",24],["Nail polish","💅",12],
+  ["Vitamins or supplements","💊",""],["Medicine or first aid","🩹",""],["Tools or brushes","🪞",""],["Other","🏺",12]];
+const NO_SEALED_GUESS = ["Vitamins or supplements","Medicine or first aid","Tools or brushes"];
+const beautyType = t => BEAUTY_TYPES.find(x=>x[0]===t) || [t||"Other","🏺",""];
+// calendar months, clamped to month end (Aug 31 + 6 months = Feb 28)
+function addMonths(iso,n){
+  const d=parse(iso), day=d.getDate(); d.setDate(1); d.setMonth(d.getMonth()+n);
+  d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth()+1, 0).getDate())); return isoOf(d);
+}
+function beautyInfo(b){
+  const t = todayISO();
+  if (!b.qty) return {status:"out", label:"Used up", by:"", why:"", left:null, progress:0};
+  let by = b.expires, why = by ? "printed date" : "";
+  if (b.opened && b.pao){
+    const a = addMonths(b.opened, b.pao);
+    if (!by || a<by){ by=a; why=`${plural(b.pao,"month")} after opening`; }
+  } else if (!b.opened && !by && b.bought && !NO_SEALED_GUESS.includes(b.type)){
+    by = addMonths(b.bought, 36); why = "about 3 years sealed";
+  }
+  if (!by) return {status:b.opened?"ok":"new", label:b.opened?"Open, no date":"Sealed", by, why, left:null, progress:0};
+  const left = dayDiff(t,by), from = b.opened || b.bought || t;
+  const progress = Math.min(1, Math.max(0, dayDiff(from,t)/Math.max(1,dayDiff(from,by))));
+  const far = left>60 ? `${Math.floor(left/30.44)} months left` : `${plural(left,"day")} left`;
+  if (left<0) return {status:"over", label:"Expired", by, why, left, progress:1};
+  if (left<=30) return {status:"soon", label:left?far:"Last day", by, why, left, progress};
+  return {status:b.opened?"ok":"new", label:b.opened?far:"Sealed", by, why, left, progress};
+}
+function renderBeauty(){
+  const q = $("#beautySearch").value.trim().toLowerCase();
+  const all = state.beauty.map(b=>({b, i:beautyInfo(b)}));
+  const is = { all:x=>x.b.qty>0, over:x=>x.i.status==="over", soon:x=>x.i.status==="soon",
+    open:x=>x.b.qty>0 && !!x.b.opened, sealed:x=>x.b.qty>0 && !x.b.opened, out:x=>!x.b.qty };
+  const cnt = k => all.filter(is[k]).length;
+  const types = [...new Set(all.filter(is.all).map(x=>x.b.type))].sort();
+  if (!is[ui.beautyFilter] && !types.includes(ui.beautyFilter.slice(2))) ui.beautyFilter="all";
+  $("#beautyStats").innerHTML = [["red","over","Expired"],["amber","soon","Use soon"],["teal","open","Open"],["violet","sealed","Sealed"]]
+    .map(([c,k,l])=>`<div class="stat ${c}"><b>${cnt(k)}</b><span>${l}</span></div>`).join("");
+  $("#beautyFilters").innerHTML = [["all","All"],["over","Expired"],["soon","Use soon"],["open","Open"],["sealed","Sealed"],["out","Used up"],...types.map(t=>["t:"+t,t])]
+    .map(([k,l])=>`<button class="chip" data-bfilter="${esc(k)}" aria-pressed="${ui.beautyFilter===k}">${esc(l)}</button>`).join("");
+  const pass = is[ui.beautyFilter] || (x=>x.b.qty>0 && "t:"+x.b.type===ui.beautyFilter);
+  const list = all.filter(x=>pass(x) && (!q || [x.b.name,x.b.brand,x.b.type,x.b.place].join(" ").toLowerCase().includes(q)));
+  const rank = {over:0,soon:1,ok:2,new:3,out:4};
+  list.sort((x,y)=> rank[x.i.status]-rank[y.i.status] || (x.i.by||"9999").localeCompare(y.i.by||"9999") || x.b.name.localeCompare(y.b.name));
+  const g = $("#beautyGrid");
+  if (!state.beauty.length){
+    g.innerHTML = `<div class="glass empty" style="grid-column:1/-1"><img class="bust" src="busts/woman-crown.webp" alt=""><h3>Your shelf is empty</h3><p>Add skincare, makeup, hair, fragrance and vitamins. Log the day you open something and see when to replace it.</p>
+      <button class="btn" data-act="add-beauty">＋ Add a product</button></div>`;
+    return;
+  }
+  if (!list.length){ g.innerHTML = `<div class="glass empty" style="grid-column:1/-1"><div class="big">🔍</div><p>Nothing matches that filter.</p></div>`; return; }
+  g.innerHTML = list.map(({b,i})=>{
+    const act = (cls,a,l) => `<button class="btn ${cls} sm" data-act="${a}" data-id="${esc(b.id)}">${l}</button>`;
+    const badge = i.status==="out" ? "info" : i.status;
+    const sealed = b.qty - (b.opened?1:0);
+    const stock = !b.qty ? "None left" : b.opened ? `1 open${sealed?`, ${sealed} sealed`:""}` : `${sealed} sealed`;
+    const main = !b.qty ? act("teal","beauty-restock","🛍 Bought again") + act("ghost","edit-beauty","✎ Edit")
+      : (b.opened ? act("teal","beauty-finish","✓ Finished it") : act("teal","beauty-open","✨ Opened today"))
+        + (b.opened ? act("","beauty-restock","🛍 Bought more") : act("","beauty-open-on","📅 Opened on…"));
+    return `<article class="glass card st-${i.status}">
+      <div class="row1">
+        <div class="bubble-ico">${beautyType(b.type)[1]}</div>
+        <div style="flex:1;min-width:0">
+          <h3 style="overflow-wrap:anywhere">${esc(b.name)}</h3>
+          <div class="meta">${[b.brand,b.type,b.size].filter(Boolean).map(esc).join(" · ")}</div>
+        </div>
+        <span class="badge ${badge}">${i.label}</span>
+      </div>
+      ${i.by?`<div class="aqua"><i class="${i.status}" style="width:${Math.max(4,Math.round(i.progress*100))}%"></i></div>
+      <div class="line"><span>${i.status==="over"?"Expired":"Use by"}: <b>${fmt(i.by)}</b></span><span>${i.why}</span></div>`
+        : b.qty?`<div class="meta" style="margin-top:12px">Add a printed expiry or months after opening to get a use-by date.</div>`:""}
+      <div class="line" style="margin-top:4px"><span>Opened: <b>${b.opened?`${fmt(b.opened)} (${rel(dayDiff(b.opened,todayISO()))})`:b.qty?"not yet":"—"}</b></span><span><b>${stock}</b></span></div>
+      ${b.bought||b.place?`<div class="line" style="margin-top:4px"><span>${b.bought?`Bought: <b>${fmt(b.bought)}</b>`:""}</span><span>${b.place?`Kept in: <b>${esc(b.place)}</b>`:""}</span></div>`:""}
+      ${b.notes?`<div class="meta" style="margin-top:6px">📝 ${esc(b.notes)}</div>`:""}
+      <div class="actions">${main}
+        ${b.qty?`<button class="btn ghost sm icon" title="Edit" aria-label="Edit" data-act="edit-beauty" data-id="${esc(b.id)}">✎</button>`:""}
+        <button class="btn ghost sm icon" title="Delete" aria-label="Delete" data-act="del-beauty" data-id="${esc(b.id)}">🗑</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+function beautyForm(b){
+  const list = (id,vals) => `<datalist id="${id}">${[...new Set(vals.filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join("")}</datalist>`;
+  const types = BEAUTY_TYPES.map(x=>x[0]); if (b?.type && !types.includes(b.type)) types.push(b.type);
+  const type0 = b?.type || "Moisturizer", pao0 = b ? b.pao : beautyType(type0)[2];
+  openForm({
+    title: b ? "Edit product" : "New product",
+    extra: list("brands",state.beauty.map(x=>x.brand)) + list("places",["Bathroom","Vanity","Fridge","Travel bag",...state.beauty.map(x=>x.place)]),
+    fields:[
+      {name:"name",label:"Product",required:true,value:b?.name,placeholder:"Rose face cream"},
+      {row:[{name:"brand",label:"Brand (optional)",value:b?.brand,list:"brands"},{name:"type",label:"Type",type:"select",options:types,value:type0}]},
+      {name:"opened",label:"Opened on",type:"date",value:b?.opened||"",never:true,neverLabel:"Sealed",neverNote:"Still sealed. Tap Today or pick a date once it's open."},
+      {row:[{name:"pao",label:"Months good once open",type:"number",min:1,step:1,value:pao0},{name:"expires",label:"Printed expiry (optional)",type:"date",value:b?.expires}],
+       hint:"Filled in with a typical figure for the type. If the pack has an open jar symbol, such as 12M, use that number instead."},
+      {row:[{name:"qty",label:"How many you have",type:"number",min:b?0:1,step:1,required:true,value:b?b.qty:1},{name:"size",label:"Size (optional)",value:b?.size,placeholder:"50 ml"}]},
+      {row:[{name:"bought",label:"Bought on (optional)",type:"date",value:b?.bought},{name:"place",label:"Kept in (optional)",value:b?.place,list:"places",placeholder:"Bathroom"}]},
+      {name:"notes",label:"Notes (optional)",type:"textarea",value:b?.notes}
+    ],
+    onSubmit(d){
+      const qty = Math.max(0, parseInt(d.qty,10)||0);
+      const v = {name:d.name.trim(),brand:d.brand.trim(),type:d.type,opened:qty?d.opened:"",pao:parseInt(d.pao,10)||"",expires:d.expires,
+        qty,size:d.size.trim(),bought:d.bought,place:d.place.trim(),notes:d.notes.trim()};
+      if (b) Object.assign(b,v); else state.beauty.push({id:uid("b_"),...v});
+      changed();
+    }
+  });
+  // follow the type's usual months until a different number is typed in
+  const pao = $("#frm [name=pao]"), sel = $("#frm [name=type]");
+  let auto = String(pao0)===String(beautyType(type0)[2]);
+  pao.addEventListener("input", ()=>{ auto=false; });
+  sel.addEventListener("change", ()=>{ if (auto) pao.value = beautyType(sel.value)[2]; });
+}
+function openBeauty(b, date){ b.opened=date; changed(); const i=beautyInfo(b); toast(i.by ? `Opened. Use by ${fmt(i.by)}` : "Opened ✨"); }
+function beautyOpenOnForm(b){
+  openForm({title:`✨ ${esc(b.name)}`,submit:"Save",fields:[{name:"date",label:"Opened on",type:"date",required:true,value:todayISO()}],
+    onSubmit(d){ openBeauty(b,d.date); }});
+}
+function finishBeauty(b){
+  const left = b.qty-1;
+  if (!confirm(`Finished “${b.name}”? ${left?`${left} sealed left.`:"It moves to Used up."}`)) return;
+  b.qty = left; b.opened = ""; changed();
+}
+function restockForm(b){
+  openForm({title:`🛍 ${esc(b.name)}`,submit:"Add",fields:[
+    {row:[{name:"qty",label:"How many",type:"number",min:1,step:1,required:true,value:1},{name:"bought",label:"Bought on",type:"date",value:todayISO()}]},
+    {name:"expires",label:"Printed expiry (optional)",type:"date",value:""}],
+    onSubmit(d){
+      const v = {qty:Math.max(1,parseInt(d.qty,10)||1),bought:d.bought,expires:d.expires,opened:""};
+      if (b.qty) state.beauty.push({...b,...v,id:uid("b_")}); else Object.assign(b,v);
+      changed(); toast("Added to your shelf 🏛️");
+    }});
+}
+
+/* =====================================================================
    FORM DIALOG
    ===================================================================== */
 function openForm({title, fields, submit="Save", help="", onSubmit, extra=""}){
   const dlg = $("#dlg");
   const f = fields.map(x=>{
-    if (x.row) return `<div class="two"${x.id?` id="${x.id}"`:""}>${x.row.map(fieldHTML).join("")}</div>`;
+    if (x.row) return `<div class="two"${x.id?` id="${x.id}"`:""}>${x.row.map(fieldHTML).join("")}</div>${x.hint?`<div class="help">${x.hint}</div>`:""}`;
     return fieldHTML(x);
   }).join("");
   dlg.innerHTML = `<form method="dialog" id="frm"><h2>${title}</h2>${help?`<div class="help">${help}</div>`:""}${f}${extra}
@@ -627,7 +853,7 @@ function openForm({title, fields, submit="Save", help="", onSubmit, extra=""}){
   });
   dlg.querySelectorAll("[data-never]").forEach(b=>{
     const inp = dlg.querySelector(`input[name="${b.dataset.never}"]`), note = b.closest(".field").querySelector(".nevernote");
-    const sync = () => { const none = !inp.value; note.classList.toggle("hidden", !none); b.setAttribute("aria-pressed", none); b.textContent = none ? "Today" : "Never"; };
+    const sync = () => { const none = !inp.value; note.classList.toggle("hidden", !none); b.setAttribute("aria-pressed", none); b.textContent = none ? "Today" : b.dataset.label; };
     b.onclick = () => { inp.value = inp.value ? "" : todayISO(); sync(); };
     inp.addEventListener("input", sync); inp.addEventListener("change", sync); sync();
   });
@@ -643,8 +869,8 @@ function fieldHTML(x){
   else if (x.type==="textarea") inp = `<textarea name="${x.name}" rows="2">${esc(v)}</textarea>`;
   else inp = `<input name="${x.name}" type="${x.type||"text"}" value="${esc(v)}" ${x.required?"required":""} ${x.list?`list="${x.list}"`:""} ${x.min!=null?`min="${x.min}"`:""} ${x.step?`step="${x.step}"`:""} ${x.placeholder?`placeholder="${esc(x.placeholder)}"`:""} ${x.readonly?"readonly":""}>`;
   if (x.never) inp = `<div class="neverwrap" style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0">${inp}</div>
-    <button type="button" class="btn ghost sm" data-never="${x.name}" style="flex:none;padding:12px 14px">Never</button></div>
-    <div class="meta nevernote hidden" style="margin:4px 0 0 4px">Not done yet. Pick a date to change that.</div>`;
+    <button type="button" class="btn ghost sm" data-never="${x.name}" data-label="${x.neverLabel||"Never"}" style="flex:none;padding:12px 14px">${x.neverLabel||"Never"}</button></div>
+    <div class="meta nevernote hidden" style="margin:4px 0 0 4px">${x.neverNote||"Not done yet. Pick a date to change that."}</div>`;
   return `<div class="field"><label>${x.label}</label>${inp}</div>`;
 }
 
@@ -748,9 +974,10 @@ document.addEventListener("click", e=>{
   const vchip = e.target.closest("[data-view]"); if (vchip){ ui.choreView=vchip.dataset.view; store.set("hh-view",ui.choreView); return render(); }
   const chip = e.target.closest("[data-filter]"); if (chip){ ui.choreFilter=chip.dataset.filter; return render(); }
   const ichip = e.target.closest("[data-ifilter]"); if (ichip){ ui.itemFilter=ichip.dataset.ifilter; return render(); }
+  const bchip = e.target.closest("[data-bfilter]"); if (bchip){ ui.beautyFilter=bchip.dataset.bfilter; return render(); }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const id = b.dataset.id;
-  const chore = state.chores.find(x=>x.id===id), item = state.items.find(x=>x.id===id);
+  const chore = state.chores.find(x=>x.id===id), item = state.items.find(x=>x.id===id), prod = state.beauty.find(x=>x.id===id);
   switch(b.dataset.act){
     case "add-chore": choreForm(); break;
     case "edit-chore": choreForm(chore); break;
@@ -766,12 +993,20 @@ document.addEventListener("click", e=>{
     case "bought-on": purchaseForm(item); break;
     case "del-purchase": state.purchases=state.purchases.filter(x=>x.id!==id); changed(); break;
     case "starter-items": starterItems(); break;
+    case "add-beauty": beautyForm(); break;
+    case "edit-beauty": beautyForm(prod); break;
+    case "beauty-open": openBeauty(prod, todayISO()); break;
+    case "beauty-open-on": beautyOpenOnForm(prod); break;
+    case "beauty-finish": finishBeauty(prod); break;
+    case "beauty-restock": restockForm(prod); break;
+    case "del-beauty": if (confirm(`Delete “${prod.name}”?`)){ state.beauty=state.beauty.filter(x=>x.id!==id); changed(); } break;
     case "toggle": ui.open.has(id) ? ui.open.delete(id) : ui.open.add(id); render(); break;
   }
 });
 $("#tabChores").onclick = ()=>{ ui.tab="chores"; render(); };
 $("#tabItems").onclick  = ()=>{ ui.tab="items"; render(); };
-$("#choreSearch").oninput = render; $("#itemSearch").oninput = render;
+$("#tabBeauty").onclick = ()=>{ ui.tab="beauty"; render(); };
+$("#beautySearch").oninput = render; $("#choreSearch").oninput = render; $("#itemSearch").oninput = render;
 
 /* =====================================================================
    XLSX  <->  state
@@ -793,18 +1028,24 @@ function toXlsxBytes(){
     state.items.map(i=>[i.id,i.name,i.category,i.unit,i.notes]),[16,28,16,12,36]), "Items");
   XLSX.utils.book_append_sheet(wb, sheetFrom(["ID","ItemID","Item","BoughtOn","Qty","Price","Store"],
     [...state.purchases].sort((a,b)=>a.date<b.date?-1:1).map(p=>[p.id,p.itemId,inn(p.itemId),p.date,p.qty,p.price,p.store]),[16,16,28,12,8,10,20]), "Purchases");
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["ID","Name","Brand","Type","Qty","Size","Bought","Opened","MonthsOnceOpen","PrintedExpiry","KeptIn","Notes","UseBy"],
+    state.beauty.map(b=>[b.id,b.name,b.brand,b.type,b.qty,b.size,b.bought,b.opened,b.pao,b.expires,b.place,b.notes,beautyInfo(b).by]),[16,28,18,24,6,10,12,12,16,14,16,36,12]), "Beauty");
   return XLSX.write(wb,{bookType:"xlsx",type:"array"});
 }
 function fromXlsx(buf){
   const wb = XLSX.read(buf,{type:"array"});
   const rows = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:"",raw:true}) : [];
   const s = v => v==null ? "" : String(v).trim();
-  const out = {chores:[],choreLog:[],items:[],purchases:[]};
+  const out = {chores:[],choreLog:[],items:[],purchases:[],beauty:[]};
   rows("Chores").forEach(r=>{ if(!s(r.Name)) return;
     const unit = ["days","weeks","months"].includes(s(r.Unit).toLowerCase()) ? s(r.Unit).toLowerCase() : "days";
     out.chores.push({id:s(r.ID)||uid("c_"),name:s(r.Name),area:s(r.Area),every:Math.max(1,parseInt(r.Every,10)||1),unit,days:parseDays(r.Days),notes:s(r.Notes)}); });
   rows("Items").forEach(r=>{ if(!s(r.Name)) return;
     out.items.push({id:s(r.ID)||uid("i_"),name:s(r.Name),category:s(r.Category),unit:s(r.Unit),notes:s(r.Notes)}); });
+  rows("Beauty").forEach(r=>{ if(!s(r.Name)) return;
+    const n = parseInt(r.Qty,10), qty = isNaN(n) ? 1 : Math.max(0,n); // blank Qty typed in Excel means one
+    out.beauty.push({id:s(r.ID)||uid("b_"),name:s(r.Name),brand:s(r.Brand),type:s(r.Type)||"Other",qty,size:s(r.Size),bought:normDate(r.Bought),
+      opened:qty?normDate(r.Opened):"",pao:Math.max(0,parseInt(r.MonthsOnceOpen,10)||0)||"",expires:normDate(r.PrintedExpiry),place:s(r.KeptIn),notes:s(r.Notes)}); });
   const byName = (arr,n)=>arr.find(x=>x.name.toLowerCase()===s(n).toLowerCase());
   rows("ChoreLog").forEach(r=>{
     const c = out.chores.find(x=>x.id===s(r.ChoreID)) || byName(out.chores,r.Chore); const d = normDate(r.DoneOn);
