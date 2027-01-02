@@ -2,11 +2,11 @@
 
 A single-file, static HTML app (Frutiger Aero style, mobile friendly) that tracks:
 
-- **Chores** — how often each needs doing, when it was last done, what's overdue.
+- **Chores** — how often each needs doing, when it was last done, what's overdue. **Vacation mode** pauses them while you're away: away days don't count, so due dates move back by the length of the trip (chores on set weekdays restart on the first one after you're back).
 - **Pantry & supplies** — purchase history per item, last bought, usual restock interval.
 - **Beauty & wellness** — product inventory, when each was opened, and the advised use-by date: the earlier of the printed expiry and the months it keeps once open. This tab has its own Memphis-style look.
 
-Data is stored in an Excel workbook in OneDrive (sheets: `Chores`, `ChoreLog`, `Items`, `Purchases`, `Beauty`) via Microsoft Graph. Without sign-in it runs locally in the browser, with `.xlsx` import/export in Settings.
+Data is stored in an Excel workbook in OneDrive (sheets: `Chores`, `ChoreLog`, `Items`, `Purchases`, `Beauty`, `Vacations`) via Microsoft Graph. Without sign-in it runs locally in the browser, with `.xlsx` import/export in Settings.
 
 ## Setup
 1. Serve `index.html` over `https://` or `http://localhost` (e.g. GitHub Pages).

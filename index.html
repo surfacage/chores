@@ -180,6 +180,19 @@ input:focus,select:focus,textarea:focus{border-color:#1fa0e6;box-shadow:inset 0 
 .tile.soon .tdone{color:#4a3000;border-color:rgba(120,80,0,.4)}
 .tile.ok{background:linear-gradient(#a6e86a,#3aaa22)}
 .tile.new{background:linear-gradient(#8fdcff,#1e9be0)}
+/* vacation mode */
+.badge.away{background:linear-gradient(#8fd9d2,#2b8f97);border:1px solid #1f7078}
+.aqua i.away{background:linear-gradient(#a9dfe0,#5aa9b0)}
+.tile.away{background:linear-gradient(#7cc7c9,#2b838c)}
+.stat.teal b{color:#1f7c86}
+.vacbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:14px 18px;margin-bottom:14px;background:linear-gradient(rgba(255,250,228,.95),rgba(255,229,170,.85))}
+.vacbar .vi{font-size:30px;line-height:1}
+.vacbar .vt{flex:1 1 220px;min-width:0}
+.vacbar .vt b{display:block;font-size:16px}
+.vacbar .vt span{font-size:13px}
+.vacbar .vb{display:flex;gap:8px;flex-wrap:wrap}
+.triprow{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px;padding:3px 0}
+.triprow .btn{flex:none}
 .tilehead{grid-column:1/-1;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--ink-soft);margin:6px 4px -2px}
 .line{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink-soft);flex-wrap:wrap}
 .line b{color:var(--ink)}
@@ -235,7 +248,8 @@ button,.btn,.chip,.tab{-webkit-tap-highlight-color:transparent;touch-action:mani
   .sechead{padding:12px;gap:10px}
   .stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .stat{min-width:0;padding:6px 4px}.stat b{font-size:20px}.stat span{font-size:10.5px;letter-spacing:.3px}
-  .tools{width:100%}.tools .search{flex:1 1 100%;width:100%}.tools .btn{flex:1 1 100%;padding:13px}
+  .tools{width:100%}.tools .search{flex:1 1 100%;width:100%}.tools .btn{flex:1 1 40%;padding:13px 8px}
+  .vacbar .vt{flex-basis:70%}.vacbar .vb{width:100%}.vacbar .vb .btn{flex:1;padding:12px 8px}
   .filters{flex-wrap:nowrap!important;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .filters::-webkit-scrollbar{display:none}
   .chip{white-space:nowrap;padding:8px 14px;flex:none}
@@ -369,8 +383,10 @@ body.memphis #beautyGrid .actions .btn{flex:none}
       <div class="tools">
         <input class="search" id="choreSearch" type="search" placeholder="Search chores…">
         <button class="btn green" data-act="add-chore">＋ New chore</button>
+        <button class="btn ghost" data-act="vacation">🏖️ Vacation</button>
       </div>
     </div>
+    <div id="vacBar"></div>
     <div style="display:flex;gap:8px;align-items:center;margin:0 4px 14px">
       <div class="filters" id="choreFilters" style="flex:1;min-width:0"></div>
       <div class="viewtog" id="choreView"></div>
@@ -484,8 +500,8 @@ const cfg = Object.assign({}, DEFAULTS, store.get("hh-cfg") || {});
 for (const k of ["clientId","tenant","filePath"]) cfg[k] = DEFAULTS[k];
 
 /* ---------- state ---------- */
-let state = store.get("hh-data") || { chores:[], choreLog:[], items:[], purchases:[], beauty:[] };
-for (const k of ["chores","choreLog","items","purchases","beauty"]) state[k] = state[k] || [];
+let state = store.get("hh-data") || { chores:[], choreLog:[], items:[], purchases:[], beauty:[], vacations:[] };
+for (const k of ["chores","choreLog","items","purchases","beauty","vacations"]) state[k] = state[k] || [];
 const ui = { tab:"chores", choreFilter:"all", itemFilter:"all", beautyFilter:"all", open:new Set(), choreView:store.get("hh-view")==="tiles"?"tiles":"cards" };
 
 /* ---------- tiny utils ---------- */
@@ -546,23 +562,49 @@ function icon(name, kind){
 /* =====================================================================
    DERIVED DATA
    ===================================================================== */
+/* Vacation mode: each trip is {id, start, end}, where end is the last day away and blank means "until I'm back".
+   Away days don't count towards a chore's schedule. */
+const trips = () => [...state.vacations].sort((a,b)=>a.start<b.start?-1:1);
+const currentTrip = () => { const t=todayISO(); return trips().find(v=>v.start<=t && (!v.end || v.end>=t)); };
+const nextTrip = () => { const t=todayISO(); return trips().find(v=>v.start>t); };
+// Moves a due date past the trips since the chore was last done. Returns the new date and how many away days have gone by.
+function skipTrips(c, last, due){
+  const t = todayISO();
+  let cursor = last || addDays(t,-1), gone = 0;
+  for (const v of trips()){
+    if (!v.end && v.start>t) continue;                       // no end date and not started, so its length is unknown
+    const end = v.end || t, after = addDays(cursor,1), from = v.start>after ? v.start : after;
+    if (end<from) continue;                                  // over before the chore was last done
+    if (from>t && due<from) break;                           // due before leaving, so it stays due then
+    const through = end<t ? end : t;
+    if (from<=through) gone += dayDiff(from,through)+1;
+    if (!hasDays(c) || due<from) due = addDays(due, dayDiff(from,end)+1); // also keeps an overdue chore exactly as overdue
+    else if (due<=end) due = nextOnDays(end, c.days);        // fixed weekdays: first one back home
+    cursor = end;
+  }
+  return {due, gone};
+}
 function choreInfo(c){
   const logs = state.choreLog.filter(l=>l.choreId===c.id).sort((a,b)=>a.date<b.date?1:-1);
   const last = logs[0]?.date || "";
   const t = todayISO();
   let status="new", due="", daysLeft=null, progress=0, label="Never logged";
   if (last || hasDays(c)){
-    due = !last ? nextOnDays(t, c.days, true) : hasDays(c) ? nextOnDays(last, c.days) : addInterval(last, c.every, c.unit);
+    const planned = !last ? nextOnDays(t, c.days, true) : hasDays(c) ? nextOnDays(last, c.days) : addInterval(last, c.every, c.unit);
+    const shift = skipTrips(c, last, planned);
+    due = shift.due;
     daysLeft = dayDiff(t, due);
-    const from = last || addDays(due,-7);
-    const total = Math.max(1, dayDiff(from, due));
-    progress = Math.min(1, Math.max(0, dayDiff(from, t)/total));
+    const from = last || addDays(planned,-7);
+    const total = Math.max(1, dayDiff(from, planned));
+    progress = Math.min(1, Math.max(0, (dayDiff(from, t)-shift.gone)/total));
     const soonAt = Math.max(1, Math.round(total*0.2));
     if (daysLeft<0){ status="over"; label=`${plural(-daysLeft,"day")} overdue`; }
     else if (daysLeft===0){ status="today"; label="Due today"; }
     else if (daysLeft<=soonAt){ status="soon"; label=`Due in ${plural(daysLeft,"day")}`; }
     else { status="ok"; label=`Due in ${plural(daysLeft,"day")}`; }
   }
+  const trip = currentTrip();
+  if (trip){ status="away"; label="Paused"; if (!trip.end || due<=trip.end) due=""; }
   return { logs, last, due, daysLeft, progress, status, label };
 }
 function itemInfo(it){
@@ -594,17 +636,29 @@ function render(){
   if (ui.tab==="chores") renderChores(); else if (ui.tab==="beauty") renderBeauty(); else renderItems();
 }
 
+function renderVacation(){
+  const cur = currentTrip(), v = cur || nextTrip();
+  const btn = (cls,a,l) => `<button class="btn ${cls} sm" data-act="${a}" data-id="${esc(v.id)}">${l}</button>`;
+  $("#vacBar").innerHTML = !v ? "" : `<div class="glass vacbar"><div class="vi">${cur?"🏖️":"🧳"}</div>
+    <div class="vt"><b>${cur ? "Vacation mode is on" : v.end===v.start ? `Away on ${fmt(v.start)}` : `Away ${v.end?`${fmt(v.start)} to ${fmt(v.end)}`:`from ${fmt(v.start)}`}`}</b>
+      <span>${cur ? (v.end ? `Chores are paused through ${fmt(v.end)}.` : "Chores are paused until you tap I'm back.")
+        : v.end ? "Chores due while you're away move to after you're back." : "Chores will pause that day until you tap I'm back."}</span></div>
+    <div class="vb">${cur ? btn("green","vac-back","🏡 I'm back") : ""}${btn("ghost","vac-edit","✎ Edit dates")}${cur ? "" : btn("ghost","vac-del","Cancel trip")}</div></div>`;
+}
 function renderChores(){
+  renderVacation();
+  const away = !!currentTrip();
+  if (away) ui.choreFilter = "all";
   const q = $("#choreSearch").value.trim().toLowerCase();
   const all = state.chores.map(c=>({c, i:choreInfo(c)}));
   const cnt = s => all.filter(x=>x.i.status===s).length;
-  const rank = {over:0,today:1,new:2,soon:3,ok:4};
+  const rank = {over:0,today:1,new:2,soon:3,ok:4,away:5};
   $("#choreStats").innerHTML =
     `<div class="stat red"><b>${cnt("over")}</b><span>Overdue</span></div>` +
     `<div class="stat" style="color:#e05a00"><b>${cnt("today")}</b><span>Due today</span></div>` +
     `<div class="stat amber"><b>${cnt("soon")+cnt("new")}</b><span>Due soon</span></div>` +
-    `<div class="stat green"><b>${cnt("ok")}</b><span>On track</span></div>`;
-  const filt = [["all","All"],["over","Overdue"],["today","Due today"],["soon","Due soon"],["ok","On track"],["new","Never done"]];
+    (away ? `<div class="stat teal"><b>${cnt("away")}</b><span>Paused</span></div>` : `<div class="stat green"><b>${cnt("ok")}</b><span>On track</span></div>`);
+  const filt = away ? [] : [["all","All"],["over","Overdue"],["today","Due today"],["soon","Due soon"],["ok","On track"],["new","Never done"]];
   $("#choreFilters").innerHTML = filt.map(([k,l])=>`<button class="chip" data-filter="${k}" aria-pressed="${ui.choreFilter===k}">${l}</button>`).join("");
   let list = all.filter(x => (ui.choreFilter==="all" || x.i.status===ui.choreFilter) &&
     (!q || (x.c.name+" "+x.c.area).toLowerCase().includes(q)));
@@ -619,7 +673,7 @@ function renderChores(){
   }
   if (!list.length){ g.innerHTML = `<div class="glass empty" style="grid-column:1/-1"><div class="big">🔍</div><p>Nothing matches that filter.</p></div>`; return; }
   if (ui.choreView==="tiles"){
-    const heads = {over:"Overdue",today:"Due today",new:"Never done",soon:"Due soon",ok:"On track"};
+    const heads = {over:"Overdue",today:"Due today",new:"Never done",soon:"Due soon",ok:"On track",away:"Paused"};
     let prev = null;
     g.innerHTML = list.map(({c,i})=>{
       const h = i.status!==prev ? `<div class="tilehead">${heads[i.status]}</div>` : ""; prev = i.status;
@@ -959,6 +1013,37 @@ function doneOnForm(c){
     onSubmit(d){ logChore(c,d.date,d.note.trim()); toast("Logged ✓"); }});
 }
 
+/* ---------- vacation mode ---------- */
+const tripLabel = v => !v.end ? `From ${fmt(v.start)}` : v.end===v.start ? fmt(v.start) : `${fmt(v.start)} to ${fmt(v.end)}`;
+function vacationForm(v){
+  const others = trips().filter(x=>x!==v).reverse();
+  openForm({
+    title: v ? "🏖️ Edit vacation" : "🏖️ Vacation mode", submit: v ? "Save" : "Pause chores",
+    help:"Chores pause while you're away, then pick up where they left off. Chores on set weekdays restart on the first one after you're back.",
+    fields:[
+      {name:"start",label:"First day away",type:"date",required:true,value:v?.start||todayISO()},
+      {name:"end",label:"Last day away (optional)",type:"date",value:v?.end||""}],
+    extra:`<div class="help">Leave the last day blank if you don't know it yet, and tap I'm back when you're home.</div>${others.length ? `<div class="field"><label>Other trips</label>${
+      others.map(x=>`<div class="triprow"><span>${tripLabel(x)}</span><span><button type="button" class="btn ghost sm icon" title="Edit trip" aria-label="Edit trip" data-act="vac-edit" data-id="${esc(x.id)}">✎</button>
+        <button type="button" class="btn ghost sm icon" title="Remove trip" aria-label="Remove trip" data-act="vac-del" data-id="${esc(x.id)}">🗑</button></span></div>`).join("")}</div>` : ""}`,
+    onSubmit(d){
+      const bad = msg => { const el=$("#frm [name=end]"); el.setCustomValidity(msg); el.reportValidity(); return false; };
+      if (d.end && d.end<d.start) return bad("The last day is before the first day.");
+      const hit = others.find(x=>x.start<=(d.end||"9999") && (x.end||"9999")>=d.start);
+      if (hit) return bad(`These dates overlap another trip: ${tripLabel(hit)}.`);
+      if (v) Object.assign(v,{start:d.start,end:d.end}); else state.vacations.push({id:uid("v_"),start:d.start,end:d.end});
+      changed(); toast(currentTrip() ? "Chores paused. Enjoy your trip 🏖️" : "Trip saved 🧳");
+    }
+  });
+  $("#frm").querySelectorAll("input").forEach(i=>i.addEventListener("input",()=>$("#frm [name=end]").setCustomValidity("")));
+}
+// Today counts as a day at home, so the trip ended yesterday
+function endTrip(v){
+  const y = addDays(todayISO(),-1);
+  if (v.start>y) state.vacations = state.vacations.filter(x=>x!==v); else v.end = y;
+  changed(); toast("Welcome back! Chores are running again 🏡");
+}
+
 /* ---------- item actions ---------- */
 function itemForm(it){
   const cats = [...new Set(state.items.map(x=>x.category).filter(Boolean))];
@@ -1024,7 +1109,7 @@ document.addEventListener("click", e=>{
   const bchip = e.target.closest("[data-bfilter]"); if (bchip){ ui.beautyFilter=bchip.dataset.bfilter; return render(); }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const id = b.dataset.id;
-  const chore = state.chores.find(x=>x.id===id), item = state.items.find(x=>x.id===id), prod = state.beauty.find(x=>x.id===id);
+  const chore = state.chores.find(x=>x.id===id), item = state.items.find(x=>x.id===id), prod = state.beauty.find(x=>x.id===id), trip = state.vacations.find(x=>x.id===id);
   switch(b.dataset.act){
     case "add-chore": choreForm(); break;
     case "edit-chore": choreForm(chore); break;
@@ -1033,6 +1118,10 @@ document.addEventListener("click", e=>{
     case "done-on": doneOnForm(chore); break;
     case "del-log": state.choreLog=state.choreLog.filter(x=>x.id!==id); changed(); break;
     case "starter-chores": starterChores(); break;
+    case "vacation": vacationForm(currentTrip()); break;
+    case "vac-edit": $("#dlg").close(); vacationForm(trip); break;
+    case "vac-back": endTrip(trip); break;
+    case "vac-del": if (confirm(`Remove this trip (${tripLabel(trip)})? Its days will count towards your chores again.`)){ state.vacations=state.vacations.filter(x=>x!==trip); $("#dlg").close(); changed(); } break;
     case "add-item": itemForm(); break;
     case "edit-item": itemForm(item); break;
     case "del-item": if (confirm(`Delete “${item.name}” and its purchase history?`)){ state.items=state.items.filter(x=>x.id!==id); state.purchases=state.purchases.filter(p=>p.itemId!==id); changed(); } break;
@@ -1077,13 +1166,14 @@ function toXlsxBytes(){
     [...state.purchases].sort((a,b)=>a.date<b.date?-1:1).map(p=>[p.id,p.itemId,inn(p.itemId),p.date,p.qty,p.price,p.store]),[16,16,28,12,8,10,20]), "Purchases");
   XLSX.utils.book_append_sheet(wb, sheetFrom(["ID","Name","Brand","Type","Qty","Size","Bought","Opened","MonthsOnceOpen","PrintedExpiry","KeptIn","Notes","UseBy"],
     state.beauty.map(b=>[b.id,b.name,b.brand,b.type,b.qty,b.size,b.bought,b.opened,b.pao,b.expires,b.place,b.notes,beautyInfo(b).by]),[16,28,18,24,6,10,12,12,16,14,16,36,12]), "Beauty");
+  XLSX.utils.book_append_sheet(wb, sheetFrom(["ID","FirstDayAway","LastDayAway"], trips().map(v=>[v.id,v.start,v.end]),[16,14,14]), "Vacations");
   return XLSX.write(wb,{bookType:"xlsx",type:"array"});
 }
 function fromXlsx(buf){
   const wb = XLSX.read(buf,{type:"array"});
   const rows = n => wb.Sheets[n] ? XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:"",raw:true}) : [];
   const s = v => v==null ? "" : String(v).trim();
-  const out = {chores:[],choreLog:[],items:[],purchases:[],beauty:[]};
+  const out = {chores:[],choreLog:[],items:[],purchases:[],beauty:[],vacations:[]};
   rows("Chores").forEach(r=>{ if(!s(r.Name)) return;
     const unit = ["days","weeks","months"].includes(s(r.Unit).toLowerCase()) ? s(r.Unit).toLowerCase() : "days";
     out.chores.push({id:s(r.ID)||uid("c_"),name:s(r.Name),area:s(r.Area),every:Math.max(1,parseInt(r.Every,10)||1),unit,days:parseDays(r.Days),notes:s(r.Notes)}); });
@@ -1093,6 +1183,8 @@ function fromXlsx(buf){
     const n = parseInt(r.Qty,10), qty = isNaN(n) ? 1 : Math.max(0,n); // blank Qty typed in Excel means one
     out.beauty.push({id:s(r.ID)||uid("b_"),name:s(r.Name),brand:s(r.Brand),type:s(r.Type)||"Other",qty,size:s(r.Size),bought:normDate(r.Bought),
       opened:qty?normDate(r.Opened):"",pao:Math.max(0,parseInt(r.MonthsOnceOpen,10)||0)||"",expires:normDate(r.PrintedExpiry),place:s(r.KeptIn),notes:s(r.Notes)}); });
+  rows("Vacations").forEach(r=>{ const start=normDate(r.FirstDayAway), end=normDate(r.LastDayAway);
+    if (start && (!end || end>=start)) out.vacations.push({id:s(r.ID)||uid("v_"),start,end}); });
   const byName = (arr,n)=>arr.find(x=>x.name.toLowerCase()===s(n).toLowerCase());
   rows("ChoreLog").forEach(r=>{
     const c = out.chores.find(x=>x.id===s(r.ChoreID)) || byName(out.chores,r.Chore); const d = normDate(r.DoneOn);
